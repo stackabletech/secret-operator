@@ -8,6 +8,10 @@ All notable changes to this project will be documented in this file.
 
 - The OLM bundle declares that the operator provides a CSI driver and sets `createdAt` ([#779]).
 
+### Changed
+
+- The controller Deployment runs as a non-root user with a read-only root filesystem and a restricted security context. Only the CSI node service runs as root.
+
 ### Fixed
 
 - Cap `autoTls` certificate lifetime to the newest CA's remaining lifetime, so mounts no longer fail when the newest CA expires before the requested certificate lifetime ends ([#777]).
