@@ -11,9 +11,11 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - Cap `autoTls` certificate lifetime to the newest CA's remaining lifetime, so mounts no longer fail when the newest CA expires before the requested certificate lifetime ends ([#777]).
+- Helm: List the volumes of the SecurityContextConstraints in the order OpenShift stores them, so Argo CD no longer reports the object as out of sync ([#786]).
 
 [#777]: https://github.com/stackabletech/secret-operator/pull/777
 [#779]: https://github.com/stackabletech/secret-operator/pull/779
+[#786]: https://github.com/stackabletech/secret-operator/pull/786
 
 ## [26.11.0] - 2026-11-20
 
