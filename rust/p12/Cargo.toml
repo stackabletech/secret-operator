@@ -17,7 +17,7 @@ rust-version = "1.56.0"
 des = "^0.8"
 getrandom = "^0.2"
 hmac = "^0.12"
-lazy_static = "^1.5"
+lazy_static = "^1.4"
 rc2 = "^0.8"
 sha1 = "^0.10"
 
@@ -34,4 +34,4 @@ version = "^0.6"
 features = ["std"]
 
 [dev-dependencies]
-hex-literal = "^1.1.0"
+hex-literal = "^0.3.1"

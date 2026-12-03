@@ -4517,9 +4517,10 @@ rec {
       };
       "hex-literal" = rec {
         crateName = "hex-literal";
-        version = "1.1.0";
-        edition = "2024";
-        sha256 = "1hcmim1vwc2b6d16vyn5wsgv50pjqvi55b7z5dbrh2w5qd7gc4p7";
+        version = "0.3.4";
+        edition = "2018";
+        sha256 = "1q54yvyy0zls9bdrx15hk6yj304npndy9v4crn1h1vd95sfv5gby";
+        procMacro = true;
         libName = "hex_literal";
         license = "MIT OR Apache-2.0";
         authors = [
