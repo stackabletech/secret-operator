@@ -11,12 +11,12 @@ edition = "2024"
 repository = "https://github.com/stackabletech/secret-operator"
 
 [workspace.dependencies]
-stackable-operator = { git = "https://github.com/stackabletech/operator-rs.git", tag = "stackable-operator-0.122.0", features = ["time", "crds", "webhook"] }
+stackable-operator = { git = "https://github.com/stackabletech/operator-rs.git", tag = "stackable-operator-0.124.0", features = ["time", "crds", "webhook"] }
 krb5 = { git = "https://github.com/stackabletech/krb5-rs.git", tag = "v0.1.0" }
 
 anyhow = "1.0"
 async-trait = "0.1"
-built = { version = "0.8", features = ["chrono", "git2"] }
+built = { version = "0.9", features = ["jiff", "git2"] }
 byteorder = "1.5"
 chrono = "0.4"
 clap = "4.6"
@@ -31,16 +31,20 @@ indoc = "2.0"
 # This version needs to match the kube version that is re-exported by stackable-operator, so that
 # the feature unification works!
 kube-runtime = { version = "*", default-features = false, features = ["unstable-runtime-stream-control"] }
-ldap3 = { version = "0.12", default-features = false, features = ["gssapi", "tls"] }
+# The `gssapi` feature always pulls in ring, which ldap3 uses to hash the channel binding token:
+# https://github.com/inejge/ldap3/blob/1107b192bb12783d8727025a77aeec079612afad/Cargo.toml#L56
+# ring is not enabled as a rustls crypto provider, aws-lc-rs stays the only one.
+ldap3 = { version = "0.12", default-features = false, features = ["gssapi", "tls-rustls-aws-lc-rs"] }
 libc = "0.2"
-native-tls = "0.2"
 openssl = "0.10"
-pin-project = "1.1"
+pin-project = "1.2"
 prost = "0.14"
 prost-types = "0.14"
 rand = "0.10"
-rstest = "0.26"
+rstest = "0.29"
 rustix = { version = "1.1", default-features = false, features = ["fs", "std"] }
+# TLS 1.2 is needed for Active Directory domain controllers older than Windows Server 2022
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 snafu = "0.9"
@@ -57,7 +61,7 @@ tonic-prost-build = "0.14"
 tonic-reflection = "0.14"
 tracing = "0.1"
 tracing-subscriber = "0.3"
-walkdir = "2.5.0"
+walkdir = "3.1"
 uuid = { version = "1.29", features = ["v4"] }
 yaml_serde = "0.10"
 yasna = "0.6"
