@@ -10,7 +10,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Bump `stackable-operator` to 0.123.0 ([#787]).
+- Bump `stackable-operator` to 0.124.0 ([#787]).
 
 ### Fixed
 
