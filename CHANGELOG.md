@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - Bump `stackable-operator` to 0.124.0 ([#787]).
+- BREAKING: The Active Directory backend connects to LDAP with rustls (aws-lc-rs) instead of OpenSSL ([#787]).
+  All certificates in the `ldapTlsCaSecret` are trusted now, not only the first one.
+  Certificate checks are stricter: the domain controller certificate must have a matching Subject Alternative Name (the Common Name is not used), and SHA-1 signatures are rejected.
 
 ### Fixed
 

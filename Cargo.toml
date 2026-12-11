@@ -31,11 +31,11 @@ indoc = "2.0"
 # This version needs to match the kube version that is re-exported by stackable-operator, so that
 # the feature unification works!
 kube-runtime = { version = "*", default-features = false, features = ["unstable-runtime-stream-control"] }
-# Note that we can't get rid of ring (yet), as the `gssapi` feature requires ring:
+# The `gssapi` feature always pulls in ring, which ldap3 uses to hash the channel binding token:
 # https://github.com/inejge/ldap3/blob/1107b192bb12783d8727025a77aeec079612afad/Cargo.toml#L56
+# ring is not enabled as a rustls crypto provider, aws-lc-rs stays the only one.
 ldap3 = { version = "0.12", default-features = false, features = ["gssapi", "tls-rustls-aws-lc-rs"] }
 libc = "0.2"
-native-tls = "0.2"
 openssl = "0.10"
 pin-project = "1.2"
 prost = "0.14"
@@ -43,6 +43,8 @@ prost-types = "0.14"
 rand = "0.10"
 rstest = "0.29"
 rustix = { version = "1.1", default-features = false, features = ["fs", "std"] }
+# TLS 1.2 is needed for Active Directory domain controllers older than Windows Server 2022
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 snafu = "0.9"
