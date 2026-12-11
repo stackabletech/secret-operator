@@ -11,7 +11,7 @@ edition = "2024"
 repository = "https://github.com/stackabletech/secret-operator"
 
 [workspace.dependencies]
-stackable-operator = { git = "https://github.com/stackabletech/operator-rs.git", tag = "stackable-operator-0.123.0", features = ["time", "crds", "webhook"] }
+stackable-operator = { git = "https://github.com/stackabletech/operator-rs.git", tag = "stackable-operator-0.124.0", features = ["time", "crds", "webhook"] }
 krb5 = { git = "https://github.com/stackabletech/krb5-rs.git", tag = "v0.1.0" }
 
 anyhow = "1.0"
@@ -31,7 +31,9 @@ indoc = "2.0"
 # This version needs to match the kube version that is re-exported by stackable-operator, so that
 # the feature unification works!
 kube-runtime = { version = "*", default-features = false, features = ["unstable-runtime-stream-control"] }
-ldap3 = { version = "0.12", default-features = false, features = ["gssapi", "tls"] }
+# Note that we can't get rid of ring (yet), as the `gssapi` feature requires ring:
+# https://github.com/inejge/ldap3/blob/1107b192bb12783d8727025a77aeec079612afad/Cargo.toml#L56
+ldap3 = { version = "0.12", default-features = false, features = ["gssapi", "tls-rustls-aws-lc-rs"] }
 libc = "0.2"
 native-tls = "0.2"
 openssl = "0.10"
@@ -57,7 +59,7 @@ tonic-prost-build = "0.14"
 tonic-reflection = "0.14"
 tracing = "0.1"
 tracing-subscriber = "0.3"
-walkdir = "2.5.1"
+walkdir = "3.1"
 uuid = { version = "1.29", features = ["v4"] }
 yaml_serde = "0.10"
 yasna = "0.6"
