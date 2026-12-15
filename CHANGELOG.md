@@ -10,7 +10,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- The controller Deployment runs as a non-root user with a read-only root filesystem and a restricted security context. Only the CSI node service runs as root.
+- The controller Deployment runs as a non-root user with a read-only root filesystem and a restricted security context. Only the CSI node service runs as root ([#789]).
 
 ### Fixed
 
@@ -20,6 +20,7 @@ All notable changes to this project will be documented in this file.
 [#777]: https://github.com/stackabletech/secret-operator/pull/777
 [#779]: https://github.com/stackabletech/secret-operator/pull/779
 [#786]: https://github.com/stackabletech/secret-operator/pull/786
+[#789]: https://github.com/stackabletech/secret-operator/pull/789
 
 ## [26.11.0] - 2026-11-20
 
