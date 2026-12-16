@@ -4,7 +4,7 @@ default-members = ["rust/operator-binary"]
 resolver = "2"
 
 [workspace.package]
-version = "26.7.0"
+version = "26.7.1"
 authors = ["Stackable GmbH <info@stackable.tech>"]
 license = "OSL-3.0"
 edition = "2024"
@@ -30,7 +30,7 @@ indoc = "2.0"
 # unstable features.
 # This version needs to match the kube version that is re-exported by stackable-operator, so that
 # the feature unification works!
-kube-runtime = { version = "*", default-features = false, features = ["unstable-runtime-stream-control"] }
+kube-runtime = { version = "4.2.1", default-features = false, features = ["unstable-runtime-stream-control"] }
 ldap3 = { version = "0.12", default-features = false, features = ["gssapi", "tls"] }
 libc = "0.2"
 native-tls = "0.2"
