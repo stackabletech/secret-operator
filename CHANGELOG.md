@@ -4,65 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### Added
-
-- The OLM bundle declares that the operator provides a CSI driver and sets `createdAt` ([#779]).
-
-### Fixed
-
-- Cap `autoTls` certificate lifetime to the newest CA's remaining lifetime, so mounts no longer fail when the newest CA expires before the requested certificate lifetime ends ([#777]).
-- Helm: List the volumes of the SecurityContextConstraints in the order OpenShift stores them, so Argo CD no longer reports the object as out of sync ([#786]).
-
-[#777]: https://github.com/stackabletech/secret-operator/pull/777
-[#779]: https://github.com/stackabletech/secret-operator/pull/779
-[#786]: https://github.com/stackabletech/secret-operator/pull/786
-
-## [26.11.0] - 2026-11-20
-
-## [26.11.0-rc1] - 2026-11-19
-
-### Added
-
-- Add `/ready` endpoint to the operator Deployment, which reports the CRD installation status ([#759]).
-- Add startup probe to the operator Deployment ([#759]).
-
-### Changed
-
-- Bump stackable-operator to 0.121.0 ([#730], [#735], [#759], [#763]).
-- All pods now set `securityContext.seccompProfile.type` to `RuntimeDefault` ([#763]).
-- Replace the unmaintained `serde_yaml` with `yaml_serde` ([#763]).
-- File logs are written to an `emptyDir` at `/var/log/secret-operator`, so file logging also works with a read-only root filesystem ([#766]).
-
-### Fixed
-
-- BREAKING: Honour `serviceAccount.name`, which the ServiceAccount, the controller Deployment and
-  the CSI node driver DaemonSet previously ignored in favour of a hardcoded name.
-  `serviceAccount.create=false` now requires `serviceAccount.name`; it used to fall back to the
-  namespace default ServiceAccount, which lacks the operator ClusterRole ([#736]).
-- `CreateVolume` no longer returns gRPC codes that make external-provisioner retry indefinitely ([#743]).
-- In privileged mode, `NodePublishVolume` reuses an existing tmpfs mount instead of mounting another one on top, so a repeated publish (for example after a kubelet restart) no longer stacks mounts, which kept Pods in `Terminating` for minutes ([#770]).
-- `NodePublishVolume` truncates the secret files it rewrites, so a repeated publish no longer leaves trailing bytes of a longer previous file behind ([#770]).
-- A repeated `NodePublishVolume` (for example after a kubelet restart) keeps the published secret instead of issuing a new one, so the expiry annotation keeps matching the secret the Pod uses ([#773]).
-- `NodePublishVolume` no longer follows symlinks inside the volume and only writes secret data into regular files ([#775]).
-- Report the certificate expiry for the `certManager` backend, so that Pods are restarted before
-  their certificate expires and pick up the renewed one. Previously no expiry was reported at all,
-  so a Pod kept the certificate it was given at startup and eventually ran on an expired one
-  indefinitely, even though cert-manager had long since renewed it in the Secret. The restart is
-  scheduled halfway between cert-manager's own `status.renewalTime` and the expiry ([#752]).
-- Install default resources regardless of CRD maintenance flag ([#762]).
-
-[#730]: https://github.com/stackabletech/secret-operator/pull/730
-[#735]: https://github.com/stackabletech/secret-operator/pull/735
-[#736]: https://github.com/stackabletech/secret-operator/pull/736
-[#743]: https://github.com/stackabletech/secret-operator/pull/743
-[#752]: https://github.com/stackabletech/secret-operator/pull/752
-[#759]: https://github.com/stackabletech/secret-operator/pull/759
-[#762]: https://github.com/stackabletech/secret-operator/pull/762
-[#763]: https://github.com/stackabletech/secret-operator/pull/763
-[#766]: https://github.com/stackabletech/secret-operator/pull/766
-[#770]: https://github.com/stackabletech/secret-operator/pull/770
-[#773]: https://github.com/stackabletech/secret-operator/pull/773
-[#775]: https://github.com/stackabletech/secret-operator/pull/775
+## [26.7.1] - 2026-12-16
 
 ## [26.7.0] - 2026-07-21
 
