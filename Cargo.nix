@@ -2670,7 +2670,7 @@ rec {
         };
         resolvedDefaultFeatures = [ "alloc" "arithmetic" "default" "der" "digest" "hazmat" "pem" "pkcs8" "rfc6979" "signing" "spki" "std" "verifying" ];
       };
-      "educe 0.6.0" = rec {
+      "educe" = rec {
         crateName = "educe";
         version = "0.6.0";
         edition = "2021";
@@ -2711,42 +2711,6 @@ rec {
           "full" = [ "syn/full" ];
         };
         resolvedDefaultFeatures = [ "Clone" "Debug" "Default" "Eq" "Hash" "PartialEq" ];
-      };
-      "educe 0.8.2" = rec {
-        crateName = "educe";
-        version = "0.8.2";
-        edition = "2024";
-        sha256 = "1il2yqh8884ql7d7f4ksmhaykj35vrmcxwbf75ia1pkyc39720x0";
-        procMacro = true;
-        authors = [
-          "Magic Len <len@magiclen.org>"
-        ];
-        dependencies = [
-          {
-            name = "enum-ordinalize";
-            packageId = "enum-ordinalize";
-            usesDefaultFeatures = false;
-            features = [ "derive" ];
-          }
-          {
-            name = "proc-macro2";
-            packageId = "proc-macro2";
-          }
-          {
-            name = "quote";
-            packageId = "quote";
-          }
-          {
-            name = "syn";
-            packageId = "syn 3.0.10";
-            features = [ "visit" "visit-mut" ];
-          }
-        ];
-        features = {
-          "default" = [ "Debug" "Clone" "Copy" "PartialEq" "Eq" "PartialOrd" "Ord" "Hash" "Default" "Deref" "DerefMut" "Into" ];
-          "full" = [ "syn/full" ];
-        };
-        resolvedDefaultFeatures = [ "Clone" "Debug" "Hash" "PartialEq" ];
       };
       "either" = rec {
         crateName = "either";
@@ -4011,7 +3975,7 @@ rec {
         };
         resolvedDefaultFeatures = [ "default" "futures" "futures-channel" "futures-core" ];
       };
-      "granit-parser 0.0.7" = rec {
+      "granit-parser" = rec {
         crateName = "granit-parser";
         version = "0.0.7";
         edition = "2021";
@@ -4037,36 +4001,6 @@ rec {
         ];
         features = {
         };
-      };
-      "granit-parser 2.2.0" = rec {
-        crateName = "granit-parser";
-        version = "2.2.0";
-        edition = "2021";
-        crateBin = [];
-        sha256 = "1j1d897qqxarylh7rjrq37469aaax9x33ljqnhbb8ybhkh6lvl4v";
-        libName = "granit_parser";
-        authors = [
-          "Ethiraric <ethiraric@gmail.com>"
-          "David Aguilar <davvid@gmail.com>"
-          "Yuheng Chen <yuhengchen@sensetime.com>"
-          "Bourumir Wyngs <bourumir-wyngs@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "arraydeque";
-            packageId = "arraydeque";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-          }
-        ];
-        features = {
-          "debug_prints" = [ "std" ];
-          "default" = [ "error_messages" "std" "comments" ];
-        };
-        resolvedDefaultFeatures = [ "comments" "error_messages" "std" ];
       };
       "group" = rec {
         crateName = "group";
@@ -5979,7 +5913,7 @@ rec {
         };
         resolvedDefaultFeatures = [ "assign" "default" "delete" "json" "resolve" "serde" "std" ];
       };
-      "k8s-openapi 0.28.0" = rec {
+      "k8s-openapi" = rec {
         crateName = "k8s-openapi";
         version = "0.28.0";
         edition = "2021";
@@ -6028,48 +5962,6 @@ rec {
           "schemars08" = [ "dep:schemars08" ];
         };
         resolvedDefaultFeatures = [ "schemars" "v1_36" ];
-      };
-      "k8s-openapi 0.29.0" = rec {
-        crateName = "k8s-openapi";
-        version = "0.29.0";
-        edition = "2024";
-        links = "k8s-openapi-0.29.0";
-        sha256 = "0w7bs7anxmi52b385kn76rmjv7q368zpr43674gln5s22a0163db";
-        libName = "k8s_openapi";
-        authors = [
-          "Arnav Singh <me@arnavion.dev>"
-        ];
-        dependencies = [
-          {
-            name = "base64";
-            packageId = "base64 0.22.1";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "jiff";
-            packageId = "jiff";
-            usesDefaultFeatures = false;
-            features = [ "alloc" "serde" ];
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-        ];
-        features = {
-          "default" = [ "std" ];
-          "earliest" = [ "v1_33" ];
-          "latest" = [ "v1_37" ];
-          "schemars" = [ "dep:schemars" ];
-        };
       };
       "k8s-version" = rec {
         crateName = "k8s-version";
@@ -6217,18 +6109,18 @@ rec {
         dependencies = [
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
           }
           {
             name = "kube-client";
-            packageId = "kube-client 4.2.1";
+            packageId = "kube-client";
             optional = true;
             usesDefaultFeatures = false;
           }
           {
             name = "kube-core";
-            packageId = "kube-core 4.2.1";
+            packageId = "kube-core";
           }
           {
             name = "kube-derive";
@@ -6237,14 +6129,14 @@ rec {
           }
           {
             name = "kube-runtime";
-            packageId = "kube-runtime 4.2.1";
+            packageId = "kube-runtime";
             optional = true;
           }
         ];
         devDependencies = [
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
             features = [ "latest" ];
           }
@@ -6279,7 +6171,7 @@ rec {
         };
         resolvedDefaultFeatures = [ "admission" "client" "config" "derive" "jsonpatch" "kube-client" "kube-derive" "kube-runtime" "ring" "runtime" "rustls-tls" ];
       };
-      "kube-client 4.2.1" = rec {
+      "kube-client" = rec {
         crateName = "kube-client";
         version = "4.2.1";
         edition = "2024";
@@ -6365,16 +6257,16 @@ rec {
           }
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
           }
           {
             name = "kube-core";
-            packageId = "kube-core 4.2.1";
+            packageId = "kube-core";
           }
           {
             name = "pem";
-            packageId = "pem 3.0.6";
+            packageId = "pem";
             optional = true;
           }
           {
@@ -6399,7 +6291,7 @@ rec {
           }
           {
             name = "serde-saphyr";
-            packageId = "serde-saphyr 0.0.29";
+            packageId = "serde-saphyr";
             optional = true;
           }
           {
@@ -6455,7 +6347,7 @@ rec {
           }
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
             features = [ "latest" ];
           }
@@ -6513,228 +6405,7 @@ rec {
         };
         resolvedDefaultFeatures = [ "__non_core" "base64" "bytes" "client" "config" "either" "futures" "http-body" "http-body-util" "hyper" "hyper-rustls" "hyper-timeout" "hyper-util" "jiff" "jsonpatch" "jsonpath-rust" "pem" "ring" "rustls" "rustls-tls" "serde-saphyr" "tokio" "tokio-util" "tower" "tower-http" "tracing" ];
       };
-      "kube-client 5.3.0" = rec {
-        crateName = "kube-client";
-        version = "5.3.0";
-        edition = "2024";
-        sha256 = "1dgkpz80l3yy87n869xr109qvyknk300dd3mv9lygqbfz6af417a";
-        libName = "kube_client";
-        authors = [
-          "clux <sszynrae@gmail.com>"
-          "Natalie Klestrup Röijezon <nat@nullable.se>"
-          "kazk <kazk.dev@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "base64";
-            packageId = "base64 0.23.1";
-            optional = true;
-          }
-          {
-            name = "bytes";
-            packageId = "bytes";
-            optional = true;
-          }
-          {
-            name = "either";
-            packageId = "either";
-            optional = true;
-          }
-          {
-            name = "futures";
-            packageId = "futures 0.3.34";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "http";
-            packageId = "http";
-          }
-          {
-            name = "http-body";
-            packageId = "http-body";
-            optional = true;
-          }
-          {
-            name = "http-body-util";
-            packageId = "http-body-util";
-            optional = true;
-          }
-          {
-            name = "hyper";
-            packageId = "hyper";
-            optional = true;
-            features = [ "client" "http1" ];
-          }
-          {
-            name = "hyper-timeout";
-            packageId = "hyper-timeout";
-            optional = true;
-          }
-          {
-            name = "hyper-util";
-            packageId = "hyper-util";
-            optional = true;
-            features = [ "client" "client-legacy" "http1" "tokio" ];
-          }
-          {
-            name = "jiff";
-            packageId = "jiff";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" "serde" ];
-          }
-          {
-            name = "jsonpath-rust";
-            packageId = "jsonpath-rust";
-            optional = true;
-          }
-          {
-            name = "k8s-openapi";
-            packageId = "k8s-openapi 0.29.0";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "kube-core";
-            packageId = "kube-core 5.3.0";
-          }
-          {
-            name = "pem";
-            packageId = "pem 4.0.1";
-            optional = true;
-          }
-          {
-            name = "percent-encoding";
-            packageId = "percent-encoding";
-          }
-          {
-            name = "secrecy";
-            packageId = "secrecy";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "serde-saphyr";
-            packageId = "serde-saphyr 2.2.0";
-            optional = true;
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            optional = true;
-            features = [ "time" "sync" "rt" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            optional = true;
-            features = [ "io" "codec" ];
-          }
-          {
-            name = "tower";
-            packageId = "tower";
-            optional = true;
-            features = [ "buffer" "filter" "util" "retry" ];
-          }
-          {
-            name = "tower-http";
-            packageId = "tower-http 0.7.1";
-            optional = true;
-            features = [ "auth" "map-response-body" "trace" "util" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-            optional = true;
-            features = [ "log" ];
-          }
-        ];
-        devDependencies = [
-          {
-            name = "futures";
-            packageId = "futures 0.3.34";
-            usesDefaultFeatures = false;
-            features = [ "async-await" ];
-          }
-          {
-            name = "hyper";
-            packageId = "hyper";
-            features = [ "server" ];
-          }
-          {
-            name = "k8s-openapi";
-            packageId = "k8s-openapi 0.29.0";
-            usesDefaultFeatures = false;
-            features = [ "latest" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "full" ];
-          }
-        ];
-        features = {
-          "__non_core" = [ "tracing" "serde-saphyr" "base64" ];
-          "admission" = [ "kube-core/admission" ];
-          "aws-lc-rs" = [ "hyper-rustls?/aws-lc-rs" ];
-          "base64" = [ "dep:base64" ];
-          "bytes" = [ "dep:bytes" ];
-          "client" = [ "config" "__non_core" "hyper" "hyper-util" "http-body" "http-body-util" "tower" "tower-http" "hyper-timeout" "jiff" "jsonpath-rust" "bytes" "futures" "tokio" "tokio-util" "either" ];
-          "config" = [ "__non_core" "pem" ];
-          "default" = [ "client" "ring" ];
-          "either" = [ "dep:either" ];
-          "form_urlencoded" = [ "dep:form_urlencoded" ];
-          "futures" = [ "dep:futures" ];
-          "gzip" = [ "client" "tower-http/decompression-gzip" ];
-          "http-body" = [ "dep:http-body" ];
-          "http-body-util" = [ "dep:http-body-util" ];
-          "http-proxy" = [ "hyper-util/client-proxy" "dep:ipnet" ];
-          "hyper" = [ "dep:hyper" ];
-          "hyper-openssl" = [ "dep:hyper-openssl" ];
-          "hyper-rustls" = [ "dep:hyper-rustls" ];
-          "hyper-timeout" = [ "dep:hyper-timeout" ];
-          "hyper-util" = [ "dep:hyper-util" ];
-          "hyper-util-tracing" = [ "hyper-util/tracing" ];
-          "jiff" = [ "dep:jiff" ];
-          "jsonpatch" = [ "kube-core/jsonpatch" ];
-          "jsonpath-rust" = [ "dep:jsonpath-rust" ];
-          "kubelet-debug" = [ "ws" "kube-core/kubelet-debug" ];
-          "oauth" = [ "client" "hyper-rustls?/native-tokio" "tame-oauth" ];
-          "oidc" = [ "client" "form_urlencoded" "hyper-rustls?/native-tokio" ];
-          "openssl" = [ "dep:openssl" ];
-          "openssl-tls" = [ "openssl" "hyper-openssl" ];
-          "pem" = [ "dep:pem" ];
-          "proxy" = [ "socks5" "http-proxy" ];
-          "ring" = [ "hyper-rustls?/ring" ];
-          "rustls" = [ "dep:rustls" ];
-          "rustls-tls" = [ "rustls" "hyper-rustls" "dep:rustls-platform-verifier" ];
-          "serde-saphyr" = [ "dep:serde-saphyr" ];
-          "socks5" = [ "hyper-util/client-proxy" "dep:ipnet" ];
-          "tame-oauth" = [ "dep:tame-oauth" ];
-          "tokio" = [ "dep:tokio" ];
-          "tokio-tungstenite" = [ "dep:tokio-tungstenite" ];
-          "tokio-util" = [ "dep:tokio-util" ];
-          "tower" = [ "dep:tower" ];
-          "tower-http" = [ "dep:tower-http" ];
-          "tracing" = [ "dep:tracing" ];
-          "webpki-roots" = [ "hyper-rustls/webpki-roots" ];
-          "ws" = [ "client" "tokio-tungstenite" "kube-core/ws" "tokio/macros" ];
-        };
-        resolvedDefaultFeatures = [ "__non_core" "base64" "bytes" "client" "config" "either" "futures" "http-body" "http-body-util" "hyper" "hyper-timeout" "hyper-util" "jiff" "jsonpatch" "jsonpath-rust" "pem" "serde-saphyr" "tokio" "tokio-util" "tower" "tower-http" "tracing" ];
-      };
-      "kube-core 4.2.1" = rec {
+      "kube-core" = rec {
         crateName = "kube-core";
         version = "4.2.1";
         edition = "2024";
@@ -6772,7 +6443,7 @@ rec {
           }
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
           }
           {
@@ -6801,7 +6472,7 @@ rec {
         devDependencies = [
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
             features = [ "latest" ];
           }
@@ -6816,88 +6487,6 @@ rec {
           "schemars" = [ "dep:schemars" ];
         };
         resolvedDefaultFeatures = [ "admission" "json-patch" "jsonpatch" "schema" "schemars" ];
-      };
-      "kube-core 5.3.0" = rec {
-        crateName = "kube-core";
-        version = "5.3.0";
-        edition = "2024";
-        sha256 = "113vnpwfz2njav4ccrbg2ciavxpc2112iswwkld4f2ksymdfz7i1";
-        libName = "kube_core";
-        authors = [
-          "clux <sszynrae@gmail.com>"
-          "Natalie Klestrup Röijezon <nat@nullable.se>"
-          "kazk <kazk.dev@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "derive_more";
-            packageId = "derive_more";
-            features = [ "from" ];
-          }
-          {
-            name = "form_urlencoded";
-            packageId = "form_urlencoded";
-          }
-          {
-            name = "http";
-            packageId = "http";
-          }
-          {
-            name = "jiff";
-            packageId = "jiff";
-            usesDefaultFeatures = false;
-            features = [ "std" ];
-          }
-          {
-            name = "json-patch";
-            packageId = "json-patch";
-            optional = true;
-          }
-          {
-            name = "k8s-openapi";
-            packageId = "k8s-openapi 0.29.0";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "percent-encoding";
-            packageId = "percent-encoding";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-            features = [ "derive" ];
-          }
-          {
-            name = "serde-value";
-            packageId = "serde-value";
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-        ];
-        devDependencies = [
-          {
-            name = "k8s-openapi";
-            packageId = "k8s-openapi 0.29.0";
-            usesDefaultFeatures = false;
-            features = [ "latest" ];
-          }
-        ];
-        features = {
-          "admission" = [ "json-patch" ];
-          "cel" = [ "dep:kube-cel" ];
-          "json-patch" = [ "dep:json-patch" ];
-          "jsonpatch" = [ "json-patch" ];
-          "kubelet-debug" = [ "ws" ];
-          "schema" = [ "schemars" ];
-          "schemars" = [ "dep:schemars" ];
-        };
-        resolvedDefaultFeatures = [ "json-patch" "jsonpatch" ];
       };
       "kube-derive" = rec {
         crateName = "kube-derive";
@@ -6948,7 +6537,7 @@ rec {
         ];
 
       };
-      "kube-runtime 4.2.1" = rec {
+      "kube-runtime" = rec {
         crateName = "kube-runtime";
         version = "4.2.1";
         edition = "2024";
@@ -6978,7 +6567,7 @@ rec {
           }
           {
             name = "educe";
-            packageId = "educe 0.6.0";
+            packageId = "educe";
             usesDefaultFeatures = false;
             features = [ "Clone" "Debug" "Hash" "PartialEq" ];
           }
@@ -7002,18 +6591,18 @@ rec {
           }
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
           }
           {
             name = "kube-client";
-            packageId = "kube-client 4.2.1";
+            packageId = "kube-client";
             usesDefaultFeatures = false;
             features = [ "jsonpatch" "client" ];
           }
           {
             name = "parking_lot";
-            packageId = "parking_lot 0.12.5";
+            packageId = "parking_lot";
           }
           {
             name = "pin-project";
@@ -7049,133 +6638,7 @@ rec {
         devDependencies = [
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
-            usesDefaultFeatures = false;
-            features = [ "latest" ];
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "full" "test-util" ];
-          }
-        ];
-        features = {
-          "unstable-runtime" = [ "unstable-runtime-subscribe" "unstable-runtime-stream-control" "unstable-runtime-reconcile-on" ];
-        };
-      };
-      "kube-runtime 5.3.0" = rec {
-        crateName = "kube-runtime";
-        version = "5.3.0";
-        edition = "2024";
-        sha256 = "10xx4grfahdy3wx813agz41j1vy27nxrwp3zdpisd1dw4nxps8l0";
-        libName = "kube_runtime";
-        authors = [
-          "clux <sszynrae@gmail.com>"
-          "Natalie Klestrup Röijezon <nat@nullable.se>"
-          "kazk <kazk.dev@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "ahash";
-            packageId = "ahash";
-          }
-          {
-            name = "async-broadcast";
-            packageId = "async-broadcast";
-          }
-          {
-            name = "async-stream";
-            packageId = "async-stream";
-          }
-          {
-            name = "backon";
-            packageId = "backon";
-          }
-          {
-            name = "educe";
-            packageId = "educe 0.8.2";
-            usesDefaultFeatures = false;
-            features = [ "Clone" "Debug" "Hash" "PartialEq" ];
-          }
-          {
-            name = "futures";
-            packageId = "futures 0.3.34";
-            usesDefaultFeatures = false;
-            features = [ "async-await" ];
-          }
-          {
-            name = "hashbrown";
-            packageId = "hashbrown 0.16.1";
-          }
-          {
-            name = "hostname";
-            packageId = "hostname";
-            target = { target, features }: ((target."unix" or false) || (target."windows" or false));
-          }
-          {
-            name = "json-patch";
-            packageId = "json-patch";
-          }
-          {
-            name = "k8s-openapi";
-            packageId = "k8s-openapi 0.29.0";
-            usesDefaultFeatures = false;
-          }
-          {
-            name = "kube-client";
-            packageId = "kube-client 5.3.0";
-            usesDefaultFeatures = false;
-            features = [ "jsonpatch" "client" ];
-          }
-          {
-            name = "parking_lot";
-            packageId = "parking_lot 0.13.0";
-          }
-          {
-            name = "pin-project";
-            packageId = "pin-project";
-          }
-          {
-            name = "serde";
-            packageId = "serde";
-          }
-          {
-            name = "serde_json";
-            packageId = "serde_json";
-          }
-          {
-            name = "thiserror";
-            packageId = "thiserror 2.0.21";
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            features = [ "time" ];
-          }
-          {
-            name = "tokio";
-            packageId = "tokio";
-            target = { target, features }: (((target."unix" or false) || (target."windows" or false)) && (!("emscripten" == target."os" or null)));
-            features = [ "signal" ];
-          }
-          {
-            name = "tokio-util";
-            packageId = "tokio-util";
-            features = [ "time" ];
-          }
-          {
-            name = "tracing";
-            packageId = "tracing";
-          }
-        ];
-        devDependencies = [
-          {
-            name = "k8s-openapi";
-            packageId = "k8s-openapi 0.29.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
             features = [ "latest" ];
           }
@@ -7572,33 +7035,11 @@ rec {
           "yoke" = [ "dep:yoke" ];
         };
       };
-      "lock_api 0.4.14" = rec {
+      "lock_api" = rec {
         crateName = "lock_api";
         version = "0.4.14";
         edition = "2021";
         sha256 = "0rg9mhx7vdpajfxvdjmgmlyrn20ligzqvn8ifmaz7dc79gkrjhr2";
-        authors = [
-          "Amanieu d'Antras <amanieu@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "scopeguard";
-            packageId = "scopeguard";
-            usesDefaultFeatures = false;
-          }
-        ];
-        features = {
-          "default" = [ "atomic_usize" ];
-          "owning_ref" = [ "dep:owning_ref" ];
-          "serde" = [ "dep:serde" ];
-        };
-        resolvedDefaultFeatures = [ "atomic_usize" "default" ];
-      };
-      "lock_api 0.5.0" = rec {
-        crateName = "lock_api";
-        version = "0.5.0";
-        edition = "2024";
-        sha256 = "1bsr9bn8b8fh1nq077l4yris6lizar4q7v6nykf175hpv8i1pnb5";
         authors = [
           "Amanieu d'Antras <amanieu@gmail.com>"
         ];
@@ -9344,7 +8785,7 @@ rec {
           "loom" = [ "dep:loom" ];
         };
       };
-      "parking_lot 0.12.5" = rec {
+      "parking_lot" = rec {
         crateName = "parking_lot";
         version = "0.12.5";
         edition = "2021";
@@ -9355,11 +8796,11 @@ rec {
         dependencies = [
           {
             name = "lock_api";
-            packageId = "lock_api 0.4.14";
+            packageId = "lock_api";
           }
           {
             name = "parking_lot_core";
-            packageId = "parking_lot_core 0.9.12";
+            packageId = "parking_lot_core";
           }
         ];
         features = {
@@ -9371,74 +8812,7 @@ rec {
         };
         resolvedDefaultFeatures = [ "default" ];
       };
-      "parking_lot 0.13.0" = rec {
-        crateName = "parking_lot";
-        version = "0.13.0";
-        edition = "2024";
-        sha256 = "09njdx4da5163x3h43x0qpkrmhrg89ir0mc4hxbvgl71liy97kx9";
-        authors = [
-          "Amanieu d'Antras <amanieu@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "lock_api";
-            packageId = "lock_api 0.5.0";
-          }
-          {
-            name = "parking_lot_core";
-            packageId = "parking_lot_core 0.10.0";
-          }
-        ];
-        features = {
-          "arc_lock" = [ "lock_api/arc_lock" ];
-          "deadlock_detection" = [ "parking_lot_core/deadlock_detection" ];
-          "nightly" = [ "parking_lot_core/nightly" ];
-          "owning_ref" = [ "lock_api/owning_ref" ];
-          "serde" = [ "lock_api/serde" ];
-        };
-        resolvedDefaultFeatures = [ "default" ];
-      };
-      "parking_lot_core 0.10.0" = rec {
-        crateName = "parking_lot_core";
-        version = "0.10.0";
-        edition = "2024";
-        sha256 = "09lqs4hjq55zz70gbiszx2wpz366h2pzq42hh6kqmhcc0rhg1zww";
-        authors = [
-          "Amanieu d'Antras <amanieu@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: (((target."unix" or false) && (!("aix" == target."os" or null))) || ("wasi" == target."os" or null));
-          }
-          {
-            name = "libc";
-            packageId = "libc";
-            target = { target, features }: ("aix" == target."os" or null);
-          }
-          {
-            name = "redox_syscall";
-            packageId = "redox_syscall 0.9.5";
-            target = { target, features }: ("redox" == target."os" or null);
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-          }
-          {
-            name = "windows-link";
-            packageId = "windows-link 0.2.1";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
-        features = {
-          "backtrace" = [ "dep:backtrace" ];
-          "deadlock_detection" = [ "petgraph" "backtrace" ];
-          "petgraph" = [ "dep:petgraph" ];
-        };
-      };
-      "parking_lot_core 0.9.12" = rec {
+      "parking_lot_core" = rec {
         crateName = "parking_lot_core";
         version = "0.9.12";
         edition = "2021";
@@ -9458,7 +8832,7 @@ rec {
           }
           {
             name = "redox_syscall";
-            packageId = "redox_syscall 0.5.18";
+            packageId = "redox_syscall";
             target = { target, features }: ("redox" == target."os" or null);
           }
           {
@@ -9477,7 +8851,7 @@ rec {
           "petgraph" = [ "dep:petgraph" ];
         };
       };
-      "pem 3.0.6" = rec {
+      "pem" = rec {
         crateName = "pem";
         version = "3.0.6";
         edition = "2021";
@@ -9489,35 +8863,6 @@ rec {
           {
             name = "base64";
             packageId = "base64 0.22.1";
-            usesDefaultFeatures = false;
-            features = [ "alloc" ];
-          }
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-        ];
-        features = {
-          "default" = [ "std" ];
-          "serde" = [ "dep:serde_core" ];
-          "std" = [ "base64/std" "serde_core?/std" ];
-        };
-        resolvedDefaultFeatures = [ "default" "std" ];
-      };
-      "pem 4.0.1" = rec {
-        crateName = "pem";
-        version = "4.0.1";
-        edition = "2021";
-        sha256 = "0q1mn3mfg4m0dkxm4wni9iwdkw7pv2gghhbnrprj54l79a8zfqi5";
-        authors = [
-          "Jonathan Creekmore <jonathan@thecreekmores.org>"
-        ];
-        dependencies = [
-          {
-            name = "base64";
-            packageId = "base64 0.23.1";
             usesDefaultFeatures = false;
             features = [ "alloc" ];
           }
@@ -10839,33 +10184,11 @@ rec {
           "zeroize" = [ "cipher/zeroize" ];
         };
       };
-      "redox_syscall 0.5.18" = rec {
+      "redox_syscall" = rec {
         crateName = "redox_syscall";
         version = "0.5.18";
         edition = "2021";
         sha256 = "0b9n38zsxylql36vybw18if68yc9jczxmbyzdwyhb9sifmag4azd";
-        libName = "syscall";
-        authors = [
-          "Jeremy Soller <jackpot51@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "bitflags";
-            packageId = "bitflags";
-          }
-        ];
-        features = {
-          "core" = [ "dep:core" ];
-          "default" = [ "userspace" ];
-          "rustc-dep-of-std" = [ "core" "bitflags/rustc-dep-of-std" ];
-        };
-        resolvedDefaultFeatures = [ "default" "userspace" ];
-      };
-      "redox_syscall 0.9.5" = rec {
-        crateName = "redox_syscall";
-        version = "0.9.5";
-        edition = "2021";
-        sha256 = "1zb8g34sfgrbvja7lgay2isggkj461qf86mdchawn7ml8mc8f32q";
         libName = "syscall";
         authors = [
           "Jeremy Soller <jackpot51@gmail.com>"
@@ -12497,7 +11820,7 @@ rec {
         };
         resolvedDefaultFeatures = [ "alloc" "default" "derive" "serde_derive" "std" ];
       };
-      "serde-saphyr 0.0.29" = rec {
+      "serde-saphyr" = rec {
         crateName = "serde-saphyr";
         version = "0.0.29";
         edition = "2024";
@@ -12533,7 +11856,7 @@ rec {
           }
           {
             name = "granit-parser";
-            packageId = "granit-parser 0.0.7";
+            packageId = "granit-parser";
             optional = true;
           }
           {
@@ -12577,80 +11900,6 @@ rec {
           "validator" = [ "dep:validator" "deserialize" ];
         };
         resolvedDefaultFeatures = [ "default" "deserialize" "serialize" ];
-      };
-      "serde-saphyr 2.2.0" = rec {
-        crateName = "serde-saphyr";
-        version = "2.2.0";
-        edition = "2024";
-        crateBin = [];
-        sha256 = "1n87f1lfymy00y0fnr4kjq9xn1pqp2zsv6szigsvnk9l941xx74n";
-        libName = "serde_saphyr";
-        dependencies = [
-          {
-            name = "annotate-snippets";
-            packageId = "annotate-snippets";
-            optional = true;
-          }
-          {
-            name = "base64";
-            packageId = "base64 0.23.1";
-            optional = true;
-          }
-          {
-            name = "encoding_rs_io";
-            packageId = "encoding_rs_io";
-            optional = true;
-          }
-          {
-            name = "granit-parser";
-            packageId = "granit-parser 2.2.0";
-            optional = true;
-            usesDefaultFeatures = false;
-            features = [ "std" "error_messages" ];
-          }
-          {
-            name = "nohash-hasher";
-            packageId = "nohash-hasher";
-            optional = true;
-          }
-          {
-            name = "num-traits";
-            packageId = "num-traits";
-            optional = true;
-          }
-          {
-            name = "serde_core";
-            packageId = "serde_core";
-          }
-          {
-            name = "smallvec";
-            packageId = "smallvec";
-            optional = true;
-          }
-          {
-            name = "zmij";
-            packageId = "zmij";
-            optional = true;
-          }
-        ];
-        features = {
-          "comments" = [ "granit-parser?/comments" ];
-          "default" = [ "serialize" "deserialize" "comments" ];
-          "deserialize" = [ "dep:num-traits" "dep:annotate-snippets" "dep:granit-parser" "dep:smallvec" "dep:encoding_rs_io" ];
-          "figment" = [ "dep:figment" "deserialize" ];
-          "figment2" = [ "dep:figment2" "deserialize" ];
-          "garde" = [ "dep:garde" "deserialize" ];
-          "huge_documents" = [ "deserialize" ];
-          "include" = [ "deserialize" ];
-          "include_fs" = [ "include" ];
-          "miette" = [ "dep:miette" "deserialize" ];
-          "properties" = [ "deserialize" ];
-          "robotics" = [ "deserialize" ];
-          "serde_derived_types" = [ "dep:serde" "deserialize" ];
-          "serialize" = [ "dep:base64" "dep:num-traits" "dep:zmij" "dep:nohash-hasher" ];
-          "validator" = [ "dep:validator" "deserialize" ];
-        };
-        resolvedDefaultFeatures = [ "comments" "default" "deserialize" "serialize" ];
       };
       "serde-value" = rec {
         crateName = "serde-value";
@@ -13507,7 +12756,7 @@ rec {
           }
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
             features = [ "schemars" "v1_36" ];
           }
@@ -13704,7 +12953,7 @@ rec {
           }
           {
             name = "educe";
-            packageId = "educe 0.6.0";
+            packageId = "educe";
             usesDefaultFeatures = false;
             features = [ "Clone" "Debug" "Default" "PartialEq" "Eq" ];
           }
@@ -13739,7 +12988,7 @@ rec {
           }
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
             features = [ "schemars" "v1_36" ];
           }
@@ -13947,7 +13196,7 @@ rec {
           }
           {
             name = "kube-runtime";
-            packageId = "kube-runtime 5.3.0";
+            packageId = "kube-runtime";
             usesDefaultFeatures = false;
             features = [ "unstable-runtime-stream-control" ];
           }
@@ -14226,7 +13475,7 @@ rec {
           }
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
             features = [ "schemars" "v1_36" ];
           }
@@ -14272,7 +13521,7 @@ rec {
         devDependencies = [
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
             features = [ "schemars" "v1_36" ];
           }
@@ -14593,7 +13842,7 @@ rec {
           }
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
             features = [ "schemars" "v1_36" ];
           }
@@ -14670,7 +13919,7 @@ rec {
           }
           {
             name = "k8s-openapi";
-            packageId = "k8s-openapi 0.28.0";
+            packageId = "k8s-openapi";
             usesDefaultFeatures = false;
             features = [ "schemars" "v1_36" ];
           }
@@ -15530,7 +14779,7 @@ rec {
           }
           {
             name = "parking_lot";
-            packageId = "parking_lot 0.12.5";
+            packageId = "parking_lot";
             optional = true;
           }
           {
@@ -16572,11 +15821,6 @@ rec {
         ];
         dependencies = [
           {
-            name = "base64";
-            packageId = "base64 0.22.1";
-            optional = true;
-          }
-          {
             name = "bitflags";
             packageId = "bitflags";
           }
@@ -16594,23 +15838,12 @@ rec {
             optional = true;
           }
           {
-            name = "mime";
-            packageId = "mime";
-            optional = true;
-            usesDefaultFeatures = false;
-          }
-          {
             name = "percent-encoding";
             packageId = "percent-encoding";
           }
           {
             name = "pin-project-lite";
             packageId = "pin-project-lite";
-          }
-          {
-            name = "tower";
-            packageId = "tower";
-            optional = true;
           }
           {
             name = "tower-layer";
@@ -16635,11 +15868,6 @@ rec {
           {
             name = "http-body";
             packageId = "http-body";
-          }
-          {
-            name = "tower";
-            packageId = "tower";
-            features = [ "buffer" "util" "retry" "make" "timeout" ];
           }
         ];
         features = {
@@ -16677,7 +15905,7 @@ rec {
           "uuid" = [ "dep:uuid" ];
           "validate-request" = [ "mime" ];
         };
-        resolvedDefaultFeatures = [ "auth" "base64" "default" "map-response-body" "mime" "tower" "trace" "tracing" "util" "validate-request" ];
+        resolvedDefaultFeatures = [ "default" "trace" "tracing" ];
       };
       "tower-layer" = rec {
         crateName = "tower-layer";
