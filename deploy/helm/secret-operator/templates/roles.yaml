@@ -30,10 +30,11 @@ supplementalGroups:
   type: RunAsAny
 users: []
 volumes:
+# OpenShift stores this list sorted, so any other order shows up as drift in GitOps tools.
 - downwardAPI
-- projected
-- hostPath
 - emptyDir
+- hostPath
+- projected
 {{ end }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
