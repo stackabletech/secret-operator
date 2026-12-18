@@ -15,6 +15,8 @@
 #     Certificate (cert-manager.io/v1) in issuer.yaml (case cert-manager-tls, task setup)
 #
 # No case covers Kerberos against Active Directory, which needs an Active Directory to run against.
+# The kuttl case `tests/templates/kuttl/kerberos-ad`, in git history once kuttl is gone, is the
+# recipe should one be set up again.
 
 consts:
   # A released tag rather than the moving `-stackable0.0.0-dev` one. Nothing in the suite varies the

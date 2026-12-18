@@ -1,5 +1,5 @@
-# Both volumes ask for the public parts only, one per format: the format makes the operator parse
-# the Secret, rather than copy its files.
+# Every volume asks for the public parts only, one per format and class: the format makes the
+# operator parse the Secret, rather than copy its files.
 ---
 apiVersion: v1
 kind: Pod
@@ -19,6 +19,10 @@ spec:
           mountPath: /stackable/ca/pem
         - name: ca-pkcs12
           mountPath: /stackable/ca/pkcs12
+        - name: ca-only-pem
+          mountPath: /stackable/ca-only/pem
+        - name: ca-only-pkcs12
+          mountPath: /stackable/ca-only/pkcs12
   volumes:
     - name: ca-pem
       ephemeral:
@@ -41,6 +45,36 @@ spec:
           metadata:
             annotations:
               secrets.stackable.tech/class: root-trust-{{ namespace }}
+              secrets.stackable.tech/provision-parts: public
+              secrets.stackable.tech/format: tls-pkcs12
+          spec:
+            storageClassName: secrets.stackable.tech
+            accessModes:
+              - ReadWriteOnce
+            resources:
+              requests:
+                storage: "1"
+    - name: ca-only-pem
+      ephemeral:
+        volumeClaimTemplate:
+          metadata:
+            annotations:
+              secrets.stackable.tech/class: ca-only-{{ namespace }}
+              secrets.stackable.tech/provision-parts: public
+              secrets.stackable.tech/format: tls-pem
+          spec:
+            storageClassName: secrets.stackable.tech
+            accessModes:
+              - ReadWriteOnce
+            resources:
+              requests:
+                storage: "1"
+    - name: ca-only-pkcs12
+      ephemeral:
+        volumeClaimTemplate:
+          metadata:
+            annotations:
+              secrets.stackable.tech/class: ca-only-{{ namespace }}
               secrets.stackable.tech/provision-parts: public
               secrets.stackable.tech/format: tls-pkcs12
           spec:

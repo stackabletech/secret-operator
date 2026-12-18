@@ -1,13 +1,18 @@
-# A Secret found by a k8sSearch SecretClass, mounted in PEM and in PKCS#12 by volumes asking for the
-# public parts only.
+# Two Secrets, each found by a k8sSearch SecretClass of its own, mounted in PEM and in PKCS#12 by
+# volumes asking for the public parts only.
 #
 # The defect `known_defect` names: secret-operator writes `tls.crt` and `tls.key` into the PEM volume
 # and `keystore.p12` into the PKCS#12 one. A Secret holding only the CA would pass whether or not the
 # operator honours `provision-parts`.
 #
 # How it checks:
-# - The Secret holds a certificate and its private key besides the CA, so a volume that ignored
-#   `provision-parts: public` would hold files it must not.
+# - The first Secret holds a certificate and its private key besides the CA, so a volume that
+#   ignored `provision-parts: public` would hold files it must not. check-files reads these volumes,
+#   and is the task the defect fails.
+# - The second Secret holds the CA alone, so its volumes only provision if the operator does not
+#   require the certificate, key or keystore it is not to hand out, and the PKCS#12 one only if it
+#   builds a truststore from a CA alone. check-ca-only reads these volumes, and has to pass while the
+#   defect is there.
 # - Each volume has to hold the one file its format names, and that file has to hold the CA from
 #   the Secret. Counting one file per directory would pass an empty or wrong file.
 #
@@ -30,6 +35,15 @@ tasks:
     steps:
       - manifests: consumer.yaml
 
+  - id: check-ca-only
+    needs: [consumer]
+    timeout: 1m
+    steps:
+      - check:
+          program: check_files.sh
+          pod: secret-consumer
+          args: [/stackable/ca-only]
+
   - id: check-files
     needs: [consumer]
     timeout: 1m
@@ -37,3 +51,4 @@ tasks:
       - check:
           program: check_files.sh
           pod: secret-consumer
+          args: [/stackable/ca]
