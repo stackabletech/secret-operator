@@ -1,14 +1,18 @@
 use std::{
     collections::HashSet,
     ffi::{CString, NulError},
-    sync::OnceLock,
+    sync::{Arc, OnceLock},
 };
 
 use byteorder::{LittleEndian, WriteBytesExt};
 use krb5::{Keyblock, Keytab, KrbContext, Principal, PrincipalUnparseOptions};
 use ldap3::{Ldap, LdapConnAsync, LdapConnSettings, Scope, SearchEntry};
 use rand::{CryptoRng, seq::IndexedRandom};
-use snafu::{OptionExt, ResultExt, Snafu};
+use rustls::{
+    ClientConfig, RootCertStore,
+    pki_types::{CertificateDer, pem::PemObject},
+};
+use snafu::{OptionExt, ResultExt, Snafu, ensure};
 use stackable_krb5_provision_keytab::ActiveDirectorySamAccountNameRules;
 use stackable_operator::{
     k8s_openapi::api::core::v1::Secret,
@@ -31,7 +35,15 @@ pub enum Error {
     LdapTlsCaKeyMissing { key: String },
 
     #[snafu(display("failed to parse LDAP TLS CA"))]
-    ParseLdapTlsCa { source: native_tls::Error },
+    ParseLdapTlsCa {
+        source: rustls::pki_types::pem::Error,
+    },
+
+    #[snafu(display("LDAP TLS CA secret key {key} contains no certificates"))]
+    LdapTlsCaEmpty { key: String },
+
+    #[snafu(display("failed to add certificate to LDAP TLS CA trust store"))]
+    AddLdapTlsCa { source: rustls::Error },
 
     #[snafu(display("password cache error"))]
     PasswordCache {
@@ -40,7 +52,7 @@ pub enum Error {
     },
 
     #[snafu(display("failed to configure LDAP TLS"))]
-    ConfigureLdapTls { source: native_tls::Error },
+    ConfigureLdapTls { source: rustls::Error },
 
     #[snafu(display("failed to connect to LDAP server"))]
     ConnectLdap { source: ldap3::LdapError },
@@ -116,13 +128,21 @@ impl<'a> AdAdmin<'a> {
         generate_sam_account_name: Option<ActiveDirectorySamAccountNameRules>,
     ) -> Result<AdAdmin<'a>> {
         let kube = kube::Client::try_default().await.context(KubeInitSnafu)?;
-        let ldap_tls = native_tls::TlsConnector::builder()
-            .disable_built_in_roots(true)
-            .add_root_certificate(get_ldap_ca_certificate(&kube, ldap_tls_ca_secret).await?)
-            .build()
-            .context(ConfigureLdapTlsSnafu)?;
+        let mut ldap_ca_roots = RootCertStore::empty();
+        for ca_cert in get_ldap_ca_certificates(&kube, ldap_tls_ca_secret).await? {
+            ldap_ca_roots.add(ca_cert).context(AddLdapTlsCaSnafu)?;
+        }
+        // Set the provider explicitly, so that this doesn't depend on which rustls crypto provider
+        // features get enabled across the dependency tree.
+        let ldap_tls = ClientConfig::builder_with_provider(Arc::new(
+            rustls::crypto::aws_lc_rs::default_provider(),
+        ))
+        .with_safe_default_protocol_versions()
+        .context(ConfigureLdapTlsSnafu)?
+        .with_root_certificates(ldap_ca_roots)
+        .with_no_client_auth();
         let (ldap_conn, mut ldap) = LdapConnAsync::with_settings(
-            LdapConnSettings::new().set_connector(ldap_tls),
+            LdapConnSettings::new().set_config(Arc::new(ldap_tls)),
             &format!("ldaps://{ldap_server}"),
         )
         .await
@@ -199,10 +219,10 @@ impl<'a> AdAdmin<'a> {
     }
 }
 
-async fn get_ldap_ca_certificate(
+async fn get_ldap_ca_certificates(
     kube: &kube::Client,
     ca_secret_ref: SecretReference,
-) -> Result<native_tls::Certificate> {
+) -> Result<Vec<CertificateDer<'static>>> {
     let secrets = kube::Api::<Secret>::namespaced(kube.clone(), &ca_secret_ref.namespace);
     let ca_secret = secrets
         .get(&ca_secret_ref.name)
@@ -216,7 +236,11 @@ async fn get_ldap_ca_certificate(
         .and_then(|mut d| d.remove(ca_key))
         .map(|ca| ca.0)
         .context(LdapTlsCaKeyMissingSnafu { key: ca_key })?;
-    native_tls::Certificate::from_pem(&ca_cert_pem).context(ParseLdapTlsCaSnafu)
+    let ca_certs = CertificateDer::pem_slice_iter(&ca_cert_pem)
+        .collect::<Result<Vec<_>, _>>()
+        .context(ParseLdapTlsCaSnafu)?;
+    ensure!(!ca_certs.is_empty(), LdapTlsCaEmptySnafu { key: ca_key });
+    Ok(ca_certs)
 }
 
 fn generate_random_string(len: usize, dict: &[char]) -> String {
