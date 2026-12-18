@@ -8,6 +8,10 @@ All notable changes to this project will be documented in this file.
 
 - The OLM bundle declares that the operator provides a CSI driver and sets `createdAt` ([#779]).
 
+### Changed
+
+- The controller Deployment runs as a non-root user with a read-only root filesystem and a restricted security context. Only the CSI node service runs as root ([#789]).
+
 ### Fixed
 
 - Cap `autoTls` certificate lifetime to the newest CA's remaining lifetime, so mounts no longer fail when the newest CA expires before the requested certificate lifetime ends ([#777]).
@@ -16,6 +20,7 @@ All notable changes to this project will be documented in this file.
 [#777]: https://github.com/stackabletech/secret-operator/pull/777
 [#779]: https://github.com/stackabletech/secret-operator/pull/779
 [#786]: https://github.com/stackabletech/secret-operator/pull/786
+[#789]: https://github.com/stackabletech/secret-operator/pull/789
 
 ## [26.7.1] - 2026-12-16
 
