@@ -1,0 +1,13 @@
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ca-rotation-ca
+  labels:
+    jig.stackable.tech/assertion: match
+data:
+  $jig/exact: true
+  0.ca.crt:
+    $jig/notEmpty: true
+  0.ca.key:
+    $jig/notEmpty: true

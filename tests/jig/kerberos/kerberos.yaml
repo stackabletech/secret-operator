@@ -1,0 +1,30 @@
+# A kerberosKeytab SecretClass against an MIT KDC in the namespace: the pod's keytab holds a
+# principal for each name its scopes give (node, node IP via a NodePort listener, pod subdomain and
+# pod FQDN), each known to the KDC with the keytab's key, which a kinit per principal proves.
+#
+# The krb5 image has no `tar`, which `program:` needs, so kinit.sh is fed to `bash` on stdin. The
+# principals named after `krb5-client` come from the pod's `subdomain:`; no Service is needed.
+tasks:
+  - id: setup
+    timeout: 1m
+    steps:
+      - manifests: ../service-account.yaml
+
+  - id: install-kdc
+    needs: [setup]
+    timeout: 5m
+    steps:
+      - manifests: krb5-kdc.yaml
+      - manifests: kerberos-secretclass.yaml
+
+  - id: client
+    needs: [install-kdc]
+    timeout: 3m
+    steps:
+      - manifests: client.yaml
+
+  - id: kinit
+    needs: [client]
+    timeout: 1m
+    steps:
+      - check: kubectl exec -i -n {{ namespace }} krb5-client -- bash -s -- {{ namespace }} < kinit.sh

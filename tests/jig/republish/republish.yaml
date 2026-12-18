@@ -1,0 +1,82 @@
+# A republished secret volume reuses its mount (stackabletech/secret-operator#770) and keeps the
+# secret it was first published with (stackabletech/secret-operator#773). A tmpfs mounted again on
+# top is invisible to the pod, and each NodeUnpublishVolume removes only one layer, so the pod's
+# directory outlives the pod by one kubelet retry per layer. A new secret per publish moves the
+# pod's expiry annotation to a secret its process may never load.
+#
+# The kubelet republishes on restart, and on every pod sync while the CSIDriver sets
+# `requiresRepublish`. k3d cannot restart a kubelet alone, so the case sets `requiresRepublish` for
+# ten seconds. That is cluster-wide, hence `exclusive`. A jig killed mid-case, or a restore that
+# misses the deadline's five-second grace, leaves it on; switch it back with
+#   kubectl patch csidriver secrets.stackable.tech --type merge -p '{"spec":{"requiresRepublish":null}}'
+#
+# csi_node.sh reads the mounts from the CSI node pod on the consumer's node, since the consumer
+# cannot see the layers above its own.
+exclusive: true
+tasks:
+  - id: setup
+    timeout: 1m
+    steps:
+      - manifests: ../service-account.yaml
+
+  - id: consumer
+    needs: [setup]
+    timeout: 3m
+    steps:
+      - manifests: consumer.yaml
+
+  # One script, not two `patch:` steps: teardown does not undo a `patch:`. The EXIT trap also runs
+  # on the SIGTERM of Ctrl+C or the deadline, whose SIGKILL follows 5s later, so the restore is
+  # bounded to 4s. A failed restore fails the step, or the setting would stay on unnoticed.
+  - id: republish
+    needs: [consumer]
+    timeout: 1m
+    steps:
+      # check_files.sh compares the certificate after the republish with this copy.
+      - run: kubectl -n {{ namespace }} exec consumer -- cp /stackable/tls/tls.crt /tmp/tls-before-republish.crt
+      # Updating the pod makes the kubelet sync it, and so mark the volume for republishing, now.
+      - run: |
+          restore() {
+            rc=$?
+            timeout 4 kubectl patch csidriver secrets.stackable.tech --type merge -p '{"spec":{"requiresRepublish":null}}' || rc=1
+            exit "$rc"
+          }
+          trap restore EXIT
+          kubectl patch csidriver secrets.stackable.tech --type merge -p '{"spec":{"requiresRepublish":true}}'
+          kubectl -n {{ namespace }} annotate pod consumer republish=requested
+          sleep 10
+
+  - id: check-mounts
+    needs: [republish]
+    timeout: 1m
+    vars:
+      uid: {apiVersion: v1, kind: Pod, name: consumer, field: metadata.uid}
+      node: {apiVersion: v1, kind: Pod, name: consumer, field: spec.nodeName}
+    steps:
+      # The first publish and the one the annotation asks for, or the window proved nothing. Not
+      # exactly 2: a periodic kubelet sync inside the window adds another.
+      - check: ./csi_node.sh publishes {{ vars.uid }} {{ vars.node }} 2
+      # Final once the window has closed, so a stacked count is not waited out.
+      - check: ./csi_node.sh mounts {{ vars.uid }} {{ vars.node }} 1
+        timeout: 10s
+
+  # After check-mounts has seen the republish, so an unchanged certificate shows it was kept.
+  - id: check-files
+    needs: [check-mounts]
+    timeout: 1m
+    steps:
+      - check:
+          program: check_files.sh
+          pod: consumer
+
+  - id: unpublish
+    needs: [check-files]
+    timeout: 2m
+    vars:
+      uid: {apiVersion: v1, kind: Pod, name: consumer, field: metadata.uid}
+      node: {apiVersion: v1, kind: Pod, name: consumer, field: spec.nodeName}
+    steps:
+      - delete: {apiVersion: v1, kind: Pod, metadata: {name: consumer}}
+      - manifests: consumer-absent.yaml
+      - check: ./csi_node.sh mounts {{ vars.uid }} {{ vars.node }} 0
+        timeout: 30s
