@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Runs inside secret-consumer. Usage: check_files.sh <directory holding pem/ and pkcs12/>
-# Each volume has to hold the CA and nothing else, in its format.
-# Hidden files do not count: secret-operator writes an empty marker into every volume it has finished
-# publishing (stackabletech/secret-operator#773).
+# Usage: check_files.sh <directory holding pem/ and pkcs12/>
+# Hidden files do not count: secret-operator writes an empty marker into every volume it has
+# finished publishing (stackabletech/secret-operator#773).
 set -euo pipefail
 
 dir=$1

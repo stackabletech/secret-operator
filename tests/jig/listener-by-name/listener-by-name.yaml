@@ -1,12 +1,7 @@
-# Covers: stackabletech/secret-operator#497
-#
-# A listener volume can name a Listener that already exists instead of a ListenerClass, and a
-# secret volume scoped to that listener volume has to be issued for the addresses its PodListeners
-# record. secret-operator also gets the Listener itself, for its `className`, so without the RBAC to
-# get Listeners the secret volume fails to provision with `ProvisioningFailed` and the pod is never
-# scheduled. The `listener` case only names a ListenerClass, and passes without that permission.
-#
-# What jig lacks for this case: nothing.
+# A listener volume naming an existing Listener rather than a ListenerClass gets a certificate for
+# the address the Listener reports. secret-operator then also has to get the Listener for its
+# `className`, so without that RBAC the volume never provisions (stackabletech/secret-operator#497).
+# `listener` names only a ListenerClass and passes without it.
 tasks:
   - id: setup
     timeout: 1m

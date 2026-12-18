@@ -1,5 +1,4 @@
-# nginx serves HTTPS with a certificate scoped to its listener volume, and serves the listener
-# volume itself under /listener, so a client can read back the address it reached.
+# Serves the listener volume under /listener, so a client can read back the address it reached.
 ---
 apiVersion: apps/v1
 kind: StatefulSet

@@ -1,5 +1,4 @@
-# The keytab's scopes name the node, the pod, and the listener volume, whose NodePort listener
-# gives the node's IP.
+# The scopes name the node, the pod, and the NodePort listener volume, which gives the node's IP.
 ---
 apiVersion: v1
 kind: Pod

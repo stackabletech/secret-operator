@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside a consumer. Usage: check_cas.sh <number of CAs the volumes have to trust>
+# Usage: check_cas.sh <number of CAs the volumes have to trust>
 set -euo pipefail
 
 expected=$1
@@ -20,12 +20,12 @@ pem_cas=$(count_certs < /stackable/pem/ca.crt)
 p12_cas=$(openssl pkcs12 -legacy -in /stackable/pkcs12/truststore.p12 -passin pass: -nokeys | count_certs)
 [ "$p12_cas" = "$expected" ] || fail "truststore.p12 holds $p12_cas certificates, expected $expected"
 
-openssl pkcs12 -legacy -in /stackable/pkcs12/keystore.p12 -passin pass: -nodes -out /tmp/keystore.pem \
+openssl pkcs12 -legacy -in /stackable/pkcs12/keystore.p12 -passin pass: -nocerts -nodes -out /tmp/keystore-key.pem \
     || fail "keystore.p12 cannot be read"
-grep -q -- '-----BEGIN PRIVATE KEY-----' /tmp/keystore.pem || fail "keystore.p12 holds no private key"
+openssl pkey -in /tmp/keystore-key.pem -noout || fail "keystore.p12 holds no private key"
 
-# The leaf has to be signed by the CA that expires first, because that is the one every pod issued
-# before the rotation trusts.
+# The leaf is signed by the CA that expires first, since pods issued before the rotation trust only
+# that one.
 mkdir -p /tmp/cas
 rm -f /tmp/cas/*
 awk '/-----BEGIN CERTIFICATE-----/ { n++ } { print > ("/tmp/cas/" n ".pem") }' /stackable/pem/ca.crt

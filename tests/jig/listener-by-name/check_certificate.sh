@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside the consumer. Usage: check_certificate.sh <address the Listener reports>
+# Usage: check_certificate.sh <address the Listener reports>
 set -euo pipefail
 
 address=$1

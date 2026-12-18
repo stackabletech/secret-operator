@@ -1,5 +1,3 @@
-# An MIT KDC for the realm CLUSTER.LOCAL, with the admin principal the SecretClass uses to create
-# the principals it hands out.
 ---
 apiVersion: v1
 kind: ConfigMap

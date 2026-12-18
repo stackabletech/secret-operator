@@ -1,25 +1,11 @@
-# Two autoTls SecretClasses sharing one generated CA, extra trust roots from a ConfigMap and a
-# Secret, and one pod mounting four volumes from them.
+# Two autoTls SecretClasses sharing one generated CA: one with extra trust roots from a ConfigMap
+# and a Secret, one capping certificate lifetime at 42h. The certificates have the requested
+# lifetime, SAN and key length and verify against the CA bundle beside them. Each bundle holds
+# exactly its own class's roots, custom file names replace the default ones, `jitter-factor`
+# narrows the lifetime, and `domain-components-in-subject-dn` puts the pod's FQDN in the subject DN.
 #
-# The trust roots are fixtures valid until 2126. Generating them in the test would prove nothing
-# about the operator, and would need a Role to create them.
-#
-# How it checks:
-# - The consumer is a pod that stays up, and the checks run in it as a program, so a failure prints
-#   which check failed.
-# - The key length is checked, on the CA and on a certificate it signed, so the `rsa_key_length`
-#   dimension is read back.
-# - The trust roots are compared as a set, so a root the class does not declare fails too, and the
-#   42h class has to carry its own CA and nothing else.
-# - The certificate has to verify against the CA bundle mounted beside it.
-# - With custom names, the default `tls.crt`, `tls.key` and `ca.crt` have to be absent, and the key
-#   under its custom name has to belong to the certificate.
-# - With `jitter-factor: "0.001"`, a certificate lives within 172.8s of the lifetime it asks for.
-# - The subject DN is compared whole.
-#
-# What tells each dimension's values apart:
-# - rsa_key_length: the `Public-Key: (<n> bit)` check in check_tls.sh.
-# - custom_secret_names: the file names check_tls.sh reads, and the absence of the default ones.
+# The trust roots are fixtures valid until 2126: generating them in the test proves nothing about
+# the operator and needs a Role to create them.
 dimensions:
   - rsa_key_length
   - custom_secret_names

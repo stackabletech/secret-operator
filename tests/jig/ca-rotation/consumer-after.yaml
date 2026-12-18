@@ -27,7 +27,7 @@ spec:
             annotations:
               secrets.stackable.tech/class: ca-rotation-{{ namespace }}
               secrets.stackable.tech/scope: pod
-              # The default buffer of 6h is longer than the certificate lives, which fails the mount.
+              # The default 6h buffer outlasts the certificate, which fails the mount.
               secrets.stackable.tech/backend.autotls.cert.restart-buffer: 10s
           spec:
             storageClassName: secrets.stackable.tech

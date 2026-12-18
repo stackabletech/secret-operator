@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside truststore-consumer. Both TrustStores have to hold the CA certificates of the class
-# they name, and nothing else.
+# Both TrustStores hold exactly the CAs of the class they name.
 set -euo pipefail
 
 fail() {
@@ -8,7 +7,6 @@ fail() {
     exit 1
 }
 
-# One SHA-256 fingerprint per line, for every certificate in a PEM bundle.
 fingerprints() {
     while openssl x509 -noout -fingerprint -sha256 2>/dev/null; do :; done | sort
 }

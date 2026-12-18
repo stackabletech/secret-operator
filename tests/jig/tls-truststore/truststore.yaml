@@ -25,7 +25,7 @@ metadata:
 spec:
   secretClassName: k8ssearch-{{ namespace }}
   targetKind: {{ kind }}
-# The contents of the first two are checked by check_truststores.sh, inside a pod that mounts them.
+# check_truststores.sh compares the first two with the CA.
 ---
 apiVersion: v1
 kind: {{ kind }}

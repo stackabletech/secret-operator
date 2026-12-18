@@ -1,5 +1,4 @@
-# Mounts what the TrustStores wrote, and the CA Secret of the class they were made from to compare
-# with.
+# Mounts the TrustStores' output, and the class's CA Secret to compare it with.
 ---
 apiVersion: v1
 kind: Pod

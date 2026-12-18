@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside tls-consumer. Usage: check_certificate.sh <namespace>
+# Usage: check_certificate.sh <namespace>
 set -euo pipefail
 
 namespace=$1

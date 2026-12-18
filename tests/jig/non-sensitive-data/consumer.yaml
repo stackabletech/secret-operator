@@ -1,5 +1,4 @@
-# Every volume asks for the public parts only, one per format and class: the format makes the
-# operator parse the Secret, rather than copy its files.
+# The format makes the operator parse the Secret, rather than copy its files.
 ---
 apiVersion: v1
 kind: Pod

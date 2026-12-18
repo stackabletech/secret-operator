@@ -1,5 +1,5 @@
-# Extra trust roots for `tls-{{ namespace }}`, in every shape the operator reads: one PEM
-# certificate, several PEM certificates in one file, and DER, from a ConfigMap and from a Secret.
+# Every shape the operator reads: one PEM certificate, several in one file, and DER, from a
+# ConfigMap and from a Secret.
 # Self-signed P-256 certificates valid until 2126, made with
 #   openssl req -x509 -nodes -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout /dev/null \
 #     -days 36500 -subj "/CN=cert 1" [-outform DER]

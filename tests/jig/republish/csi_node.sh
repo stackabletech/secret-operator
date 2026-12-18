@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs on the machine running jig, against the secret-operator CSI node pod on the consumer's node.
+# Runs on the machine running jig, against the secret-operator CSI node pod on the given node.
 #
 #   csi_node.sh mounts <pod uid> <node> <n>      the pod's secret volume is mounted exactly n times
 #   csi_node.sh publishes <pod uid> <node> <n>   the driver was asked to publish it at least n times

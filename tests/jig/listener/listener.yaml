@@ -1,13 +1,6 @@
-# nginx with a NodePort listener volume and a certificate scoped to it, reached at the address the
-# Listener reports.
-#
-# How it checks:
-# - curl runs with `--fail` and has to read back, from the listener volume nginx serves, the address
-#   it connected to. A curl of `/` alone exits 0 on any HTTP status.
-# - The address and port are read from the Listener by jig and passed to the client, so the client
-#   needs no Role to read Listeners and no `kubectl`.
-#
-# nginx is pinned to a tag.
+# nginx serves HTTPS with a certificate scoped to its NodePort listener volume. A client trusting
+# the `tls` CA reaches it at the address and port the Listener reports, with hostname verification,
+# and reads back from the listener volume the address it connected to.
 consts:
   nginx_version: "1.30.6"
 
@@ -36,8 +29,6 @@ tasks:
       address: {apiVersion: listeners.stackable.tech/v1alpha1, kind: Listener, name: listener-nginx-0, field: "status.ingressAddresses[0].address"}
       port: {apiVersion: listeners.stackable.tech/v1alpha1, kind: Listener, name: listener-nginx-0, field: "status.ingressAddresses[0].ports.https"}
     steps:
-      # Over HTTPS verified against the `tls` CA, the address nginx's listener volume records has
-      # to be the address it was reached at.
       - check:
           http: https://{{ vars.address }}:{{ vars.port }}/listener/default-address/address
           pod: client

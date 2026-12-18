@@ -1,22 +1,7 @@
-# Two Secrets, each found by a k8sSearch SecretClass of its own, mounted in PEM and in PKCS#12 by
-# volumes asking for the public parts only.
-#
-# The defect `known_defect` names: secret-operator writes `tls.crt` and `tls.key` into the PEM volume
-# and `keystore.p12` into the PKCS#12 one. A Secret holding only the CA would pass whether or not the
-# operator honours `provision-parts`.
-#
-# How it checks:
-# - The first Secret holds a certificate and its private key besides the CA, so a volume that
-#   ignored `provision-parts: public` would hold files it must not. check-files reads these volumes,
-#   and is the task the defect fails.
-# - The second Secret holds the CA alone, so its volumes only provision if the operator does not
-#   require the certificate, key or keystore it is not to hand out, and the PKCS#12 one only if it
-#   builds a truststore from a CA alone. check-ca-only reads these volumes, and has to pass while the
-#   defect is there.
-# - Each volume has to hold the one file its format names, and that file has to hold the CA from
-#   the Secret. Counting one file per directory would pass an empty or wrong file.
-#
-# The CA is valid until 2126.
+# Volumes asking for `provision-parts: public` from k8sSearch classes hold only the CA: `ca.crt` in
+# PEM, `truststore.p12` in PKCS#12. One Secret holds the CA alone, so its volumes provision only if
+# the operator requires no certificate or key for them. The other also holds a certificate and its
+# key, since only then does ignoring `provision-parts` show; leaving them out is the known defect.
 known_defect:
   ref: "secret-operator: provision-parts public mounts the private key, tracked internally"
   reason: the PEM volume holds tls.crt and tls.key, the PKCS#12 one keystore.p12

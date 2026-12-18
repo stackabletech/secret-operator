@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside krb5-client, read from stdin. Usage: kinit.sh <namespace>
-# Every principal the scopes promise has to be in the keytab and known to the KDC with the
-# keytab's key, which a kinit with the keytab proves.
+# Usage: kinit.sh <namespace>
 set -euo pipefail
 
 namespace=$1

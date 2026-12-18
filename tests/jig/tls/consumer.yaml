@@ -80,8 +80,6 @@ spec:
             resources:
               requests:
                 storage: "1"
-    # A jitter factor of 0.001 takes at most 172.8s off the 2d it asks for, where the default 0.2
-    # takes up to 9.6h.
     - name: tls-low-jitter
       ephemeral:
         volumeClaimTemplate:

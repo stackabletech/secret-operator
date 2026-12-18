@@ -1,13 +1,9 @@
-# A kerberosKeytab SecretClass against an MIT KDC in the namespace, and a pod whose keytab has to
-# work for each principal its scopes name.
+# A kerberosKeytab SecretClass against an MIT KDC in the namespace: the pod's keytab holds a
+# principal for each name its scopes give (node, node IP via a NodePort listener, pod subdomain and
+# pod FQDN), each known to the KDC with the keytab's key, which a kinit per principal proves.
 #
-# How it checks:
-# - The client is a pod that stays up, and kinit runs in it, so a failure names the principal. The
-#   krb5 image has no `tar`, which `program:` needs to copy a script in, so the script is fed to
-#   `bash` on stdin instead.
-#
-# There is no `krb5-client` Service. The principals named after it come from the pod's
-# `subdomain:`, which the case sets. The KDC image is a released tag, see jig.yaml.
+# The krb5 image has no `tar`, which `program:` needs, so kinit.sh is fed to `bash` on stdin. The
+# principals named after `krb5-client` come from the pod's `subdomain:`; no Service is needed.
 tasks:
   - id: setup
     timeout: 1m

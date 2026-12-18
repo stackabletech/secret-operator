@@ -1,4 +1,4 @@
-# A self-signed CA, and an Issuer signing with it. The SecretClass refers to the second.
+# A self-signed CA, and the Issuer signing with it that the SecretClass refers to.
 ---
 apiVersion: cert-manager.io/v1
 kind: Issuer

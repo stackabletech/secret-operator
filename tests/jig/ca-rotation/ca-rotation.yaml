@@ -1,23 +1,10 @@
-# Covers: stackabletech/secret-operator#363
-#
-# A generated CA is rotated once less than half of its active lifetime remains, and from then on
-# every volume of the class carries two CAs until the old one retires.
-# Several products could not read a PKCS#12 store holding more than one CA, which is why
-# stackabletech/secret-operator#363 once switched rotation off. This case pins the state those
-# products have to cope with: both CAs in the PEM bundle and in `truststore.p12`, a `keystore.p12`
-# that still opens, and a leaf signed by the CA that expires first, because that is the one the pods
-# issued before the rotation trust. It does not run a product, so a product that still cannot read
-# such a store passes here.
+# A generated CA is rotated once less than half its active lifetime remains, and from then on every
+# volume of the class carries both CAs until the old one retires: in the PEM bundle and in
+# `truststore.p12`, with a `keystore.p12` that still opens and a leaf signed by the CA that expires
+# first. Several products could not read such a PKCS#12 store, which once switched rotation off
+# (stackabletech/secret-operator#363); no product runs here, so one that still cannot passes.
 #
 # The CA lives 8 minutes, so the case takes about 5.
-#
-# What jig lacks for this case:
-# - Waiting until a moment derived from an object, here the CA Secret's age, so `wait-for-rotation`
-#   computes a `sleep` in shell.
-# - Marking a case slow, or leaving it out of a default run; a preset `cases:` allowlist is the only
-#   selection.
-# - Passing a value to a manifest file from the step that applies it, so the two consumers are two
-#   files that differ in their name.
 tasks:
   - id: setup
     timeout: 1m
@@ -42,9 +29,9 @@ tasks:
           pod: consumer-before
           args: ["1"]
 
-  # Rotation happens on the first mount after 4.5 minutes, and until about 5.6 minutes the old CA can
-  # still sign an 85-second leaf, so `consumer-after` has to mount inside that minute. Waiting 15
-  # seconds past the start leaves room for the scheduler.
+  # Rotation happens on the first mount after 4.5 minutes, and until about 5.6 minutes the old CA
+  # can still sign an 85-second leaf, so `consumer-after` has to mount inside that minute. 15
+  # seconds past the start leave room for the scheduler.
   - id: wait-for-rotation
     needs: [check-before-rotation]
     timeout: 6m
