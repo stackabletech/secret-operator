@@ -39,7 +39,9 @@ tasks:
       created: {apiVersion: v1, kind: Secret, name: ca-rotation-ca, field: metadata.creationTimestamp}
     steps:
       - run: |
-          left=$(( $(date -d '{{ vars.created }}' +%s) + 285 - $(date +%s) ))
+          created=$(date -u -d '{{ vars.created }}' +%s 2>/dev/null \
+            || date -u -j -f '%Y-%m-%dT%H:%M:%SZ' '{{ vars.created }}' +%s)
+          left=$(( created + 285 - $(date +%s) ))
           if [ "$left" -gt 0 ]; then sleep "$left"; fi
 
   - id: consumer-after-rotation
