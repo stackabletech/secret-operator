@@ -18,7 +18,7 @@ subject=$(openssl x509 -in "$dir/pem/ca.crt" -noout -subject | sed -e 's/^subjec
 
 files=$(cd "$dir/pkcs12" && find . -maxdepth 1 -type f -not -name '.*' -printf '%f\n' | sort | tr '\n' ' ')
 [ "$files" = "truststore.p12 " ] || fail "$dir/pkcs12 holds '$files', expected only truststore.p12"
-subject=$(openssl pkcs12 -in "$dir/pkcs12/truststore.p12" -passin pass: -nokeys -legacy 2>/dev/null \
+subject=$(openssl pkcs12 -in "$dir/pkcs12/truststore.p12" -passin pass: -nokeys -legacy \
     | openssl x509 -noout -subject | sed -e 's/^subject=//')
 [ "$subject" = "CN=non-sensitive-data root" ] || fail "$dir/pkcs12/truststore.p12 holds '$subject'"
 

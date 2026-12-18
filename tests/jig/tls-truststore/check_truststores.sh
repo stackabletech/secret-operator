@@ -18,7 +18,7 @@ expected=$(cat /stackable/ca/*.ca.crt | fingerprints)
 actual=$(fingerprints < /stackable/truststore-pem/ca.crt)
 [ "$actual" = "$expected" ] || fail "truststore-pem holds"$'\n'"$actual"$'\n'"expected the class's CAs"$'\n'"$expected"
 
-actual=$(openssl pkcs12 -in /stackable/truststore-pkcs12/truststore.p12 -passin pass: -nokeys -legacy 2>/dev/null | fingerprints)
+actual=$(openssl pkcs12 -in /stackable/truststore-pkcs12/truststore.p12 -passin pass: -nokeys -legacy | fingerprints)
 [ "$actual" = "$expected" ] || fail "truststore-pkcs12 holds"$'\n'"$actual"$'\n'"expected the class's CAs"$'\n'"$expected"
 
 echo "all checks passed"
