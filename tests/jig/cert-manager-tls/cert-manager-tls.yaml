@@ -1,0 +1,30 @@
+# A SecretClass backed by a cert-manager Issuer, and a pod mounting a certificate from it.
+#
+# Needs cert-manager v1.21.3 on the cluster, which jig.yaml says how to install, and without which
+# the run is refused at startup.
+#
+# How it checks:
+# - The certificate has to be issued by the Issuer's CA and verify against the `ca.crt` mounted
+#   beside it. The SAN alone says what the operator asked for, and not who signed it.
+# - The consumer is a pod that stays up and the checks run in it as a program, as in `tls`.
+tasks:
+  - id: setup
+    timeout: 2m
+    steps:
+      - manifests: ../service-account.yaml
+      - manifests: issuer.yaml
+
+  - id: consumer
+    needs: [setup]
+    timeout: 3m
+    steps:
+      - manifests: consumer.yaml
+
+  - id: check-certificate
+    needs: [consumer]
+    timeout: 1m
+    steps:
+      - check:
+          program: check_certificate.sh
+          pod: tls-consumer
+          args: ["{{ namespace }}"]

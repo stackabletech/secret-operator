@@ -1,0 +1,56 @@
+# Convention: snake_case for all keys, so Tera dot notation works (`dimensions.rsa_key_length`).
+#
+# The cluster needs commons-, secret- and listener-operator, as for every suite, and
+# `cert-manager-tls` needs cert-manager. A controller with cluster-scoped CRDs and webhooks is a
+# property of the cluster rather than of one namespace, so it is installed beforehand, once:
+#
+#   helm install cert-manager oci://quay.io/jetstack/charts/cert-manager --version v1.21.3 \
+#     --namespace cert-manager --create-namespace --set crds.enabled=true
+#
+# Without it, a run that includes `cert-manager-tls` is refused at startup with exit code 2, before
+# any namespace exists, naming the kind:
+#
+#   the cluster does not serve kinds this run applies:
+#     Issuer (cert-manager.io/v1) in issuer.yaml (case cert-manager-tls, task setup)
+#     Certificate (cert-manager.io/v1) in issuer.yaml (case cert-manager-tls, task setup)
+#
+# No case covers Kerberos against Active Directory, which needs an Active Directory to run against.
+
+consts:
+  # A released tag rather than the moving `-stackable0.0.0-dev` one. Nothing in the suite varies the
+  # KDC, so it is a const.
+  krb5_image_tag: 1.21.1-stackable26.7.0
+  testing_tools_image: oci.stackable.tech/sdp/testing-tools:0.3.0-stackable0.0.0-dev
+
+dimensions:
+  # The RSA key length of the autoTls CA and of every certificate it signs.
+  rsa_key_length:
+    values: ["2048", "3072"]
+    default: "2048"
+
+  # Whether the consumer asks for its certificate and CA under file names of its own.
+  custom_secret_names:
+    type: bool
+
+  # Which kind of object a TrustStore writes.
+  truststore_target_kind:
+    values: ["ConfigMap", "Secret"]
+    default: "ConfigMap"
+
+# OpenShift is a detected cluster fact, not a dimension. `--fact openshift=true` exercises the
+# OpenShift path without an OpenShift cluster.
+#
+# No presets: a nightly run is `--all`.
+
+# Put on the generated namespace before any task runs.
+namespace:
+  labels:
+    - name: pod-security.kubernetes.io/enforce
+      value: privileged
+      if: facts.cluster.openshift
+
+# As stackabletech/secret-operator tests/release.yaml. `jig run` installs those the cluster lacks.
+operators:
+  commons: 0.0.0-dev
+  secret: 0.0.0-dev
+  listener: 0.0.0-dev

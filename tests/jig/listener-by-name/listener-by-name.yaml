@@ -1,0 +1,31 @@
+# Covers: stackabletech/secret-operator#497
+#
+# A listener volume can name a Listener that already exists instead of a ListenerClass, and a
+# secret volume scoped to that listener volume has to be issued for the addresses its PodListeners
+# record. secret-operator also gets the Listener itself, for its `className`, so without the RBAC to
+# get Listeners the secret volume fails to provision with `ProvisioningFailed` and the pod is never
+# scheduled. The `listener` case only names a ListenerClass, and passes without that permission.
+#
+# What jig lacks for this case: nothing.
+tasks:
+  - id: setup
+    timeout: 1m
+    steps:
+      - manifests: ../service-account.yaml
+
+  - id: consumer
+    needs: [setup]
+    timeout: 2m
+    steps:
+      - manifests: consumer.yaml
+
+  - id: check-certificate
+    needs: [consumer]
+    timeout: 30s
+    vars:
+      address: {apiVersion: listeners.stackable.tech/v1alpha1, kind: Listener, name: hand-made, field: "status.ingressAddresses[0].address"}
+    steps:
+      - check:
+          program: check_certificate.sh
+          pod: consumer
+          args: ["{{ vars.address }}"]

@@ -1,0 +1,39 @@
+# A Secret found by a k8sSearch SecretClass, mounted in PEM and in PKCS#12 by volumes asking for the
+# public parts only.
+#
+# The defect `known_defect` names: secret-operator writes `tls.crt` and `tls.key` into the PEM volume
+# and `keystore.p12` into the PKCS#12 one. A Secret holding only the CA would pass whether or not the
+# operator honours `provision-parts`.
+#
+# How it checks:
+# - The Secret holds a certificate and its private key besides the CA, so a volume that ignored
+#   `provision-parts: public` would hold files it must not.
+# - Each volume has to hold the one file its format names, and that file has to hold the CA from
+#   the Secret. Counting one file per directory would pass an empty or wrong file.
+#
+# The CA is valid until 2126.
+known_defect:
+  ref: "secret-operator: provision-parts public mounts the private key, tracked internally"
+  reason: the PEM volume holds tls.crt and tls.key, the PKCS#12 one keystore.p12
+  task: check-files
+
+tasks:
+  - id: setup
+    timeout: 1m
+    steps:
+      - manifests: ../service-account.yaml
+      - manifests: secret.yaml
+
+  - id: consumer
+    needs: [setup]
+    timeout: 3m
+    steps:
+      - manifests: consumer.yaml
+
+  - id: check-files
+    needs: [consumer]
+    timeout: 1m
+    steps:
+      - check:
+          program: check_files.sh
+          pod: secret-consumer

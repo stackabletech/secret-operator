@@ -1,0 +1,7 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: consumer
+  labels:
+    jig.stackable.tech/assertion: absent

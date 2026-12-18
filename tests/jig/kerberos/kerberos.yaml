@@ -1,0 +1,34 @@
+# A kerberosKeytab SecretClass against an MIT KDC in the namespace, and a pod whose keytab has to
+# work for each principal its scopes name.
+#
+# How it checks:
+# - The client is a pod that stays up, and kinit runs in it, so a failure names the principal. The
+#   krb5 image has no `tar`, which `program:` needs to copy a script in, so the script is fed to
+#   `bash` on stdin instead.
+#
+# There is no `krb5-client` Service. The principals named after it come from the pod's
+# `subdomain:`, which the case sets. The KDC image is a released tag, see jig.yaml.
+tasks:
+  - id: setup
+    timeout: 1m
+    steps:
+      - manifests: ../service-account.yaml
+
+  - id: install-kdc
+    needs: [setup]
+    timeout: 5m
+    steps:
+      - manifests: krb5-kdc.yaml
+      - manifests: kerberos-secretclass.yaml
+
+  - id: client
+    needs: [install-kdc]
+    timeout: 3m
+    steps:
+      - manifests: client.yaml
+
+  - id: kinit
+    needs: [client]
+    timeout: 1m
+    steps:
+      - check: kubectl exec -i -n {{ namespace }} krb5-client -- bash -s -- {{ namespace }} < kinit.sh

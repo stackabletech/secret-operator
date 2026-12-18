@@ -1,0 +1,86 @@
+# The kubelet publishes a CSI volume again when it restarts, and on every
+# pod sync when the driver sets `requiresRepublish`. A republish has to reuse the volume's mount, and
+# the files it rewrites have to come out whole (stackabletech/secret-operator#770). A tmpfs mounted
+# again on top is invisible to the pod, and each NodeUnpublishVolume removes one layer, so the pod's
+# directory outlives the pod by one kubelet retry per layer.
+#
+# A kubelet cannot be restarted on its own in k3d, so the case switches `requiresRepublish` on in
+# the driver's CSIDriver for ten seconds. That is cluster-wide: every secret volume on the cluster is
+# republished in that window, so the case is exclusive and no other jig run shares the cluster. A
+# jig killed while `republish` runs, or a restore that does not finish within jig's five-second
+# grace after the deadline, leaves it on. Switch it back with
+#   kubectl patch csidriver secrets.stackable.tech --type merge -p '{"spec":{"requiresRepublish":null}}'
+#
+# The mount count is read from the secret-operator CSI node pod on the consumer's node, by
+# csi_node.sh on the machine running jig, because the consumer cannot see the layers above its own.
+# A driver that stacks mounts fails `check-mounts` with about ten, and the layers stay on the node
+# after the namespace is gone, coming off one per kubelet retry.
+exclusive: true
+tasks:
+  - id: setup
+    timeout: 1m
+    steps:
+      - manifests: ../service-account.yaml
+
+  - id: consumer
+    needs: [setup]
+    timeout: 3m
+    steps:
+      - manifests: consumer.yaml
+
+  # One script rather than two `patch:` steps, because teardown does not undo a `patch:`. The EXIT
+  # trap runs on success, on a failed command, and on the SIGTERM that Ctrl+C or the deadline sends.
+  # The deadline's SIGKILL follows five seconds later, so the restore is bounded to fit inside them.
+  # `null` restores the chart's unset field, and a failed restore fails the step, because the
+  # setting would otherwise stay on unnoticed.
+  - id: republish
+    needs: [consumer]
+    timeout: 1m
+    steps:
+      # The kubelet marks a volume for republishing when it syncs the pod, and an update makes it
+      # sync now rather than at the next periodic sync.
+      - run: |
+          restore() {
+            rc=$?
+            timeout 4 kubectl patch csidriver secrets.stackable.tech --type merge -p '{"spec":{"requiresRepublish":null}}' || rc=1
+            exit "$rc"
+          }
+          trap restore EXIT
+          kubectl patch csidriver secrets.stackable.tech --type merge -p '{"spec":{"requiresRepublish":true}}'
+          kubectl -n {{ namespace }} annotate pod consumer republish=requested
+          sleep 10
+
+  - id: check-mounts
+    needs: [republish]
+    timeout: 1m
+    vars:
+      uid: {apiVersion: v1, kind: Pod, name: consumer, field: metadata.uid}
+      node: {apiVersion: v1, kind: Pod, name: consumer, field: spec.nodeName}
+    steps:
+      # The window proves nothing unless the kubelet used it: the first publish and the one the
+      # annotation asks for. A driver that issues a new secret on every publish, as before
+      # stackabletech/secret-operator#773, patches the pod each time and so publishes about ten times.
+      - check: ./csi_node.sh publishes {{ vars.uid }} {{ vars.node }} 2
+      # Final once the window has closed, so a stacked count is not waited out.
+      - check: ./csi_node.sh mounts {{ vars.uid }} {{ vars.node }} 1
+        timeout: 10s
+
+  - id: check-files
+    needs: [check-mounts]
+    timeout: 1m
+    steps:
+      - check:
+          program: check_files.sh
+          pod: consumer
+
+  - id: unpublish
+    needs: [check-files]
+    timeout: 2m
+    vars:
+      uid: {apiVersion: v1, kind: Pod, name: consumer, field: metadata.uid}
+      node: {apiVersion: v1, kind: Pod, name: consumer, field: spec.nodeName}
+    steps:
+      - delete: {apiVersion: v1, kind: Pod, metadata: {name: consumer}}
+      - manifests: consumer-absent.yaml
+      - check: ./csi_node.sh mounts {{ vars.uid }} {{ vars.node }} 0
+        timeout: 30s
