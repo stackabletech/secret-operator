@@ -14,6 +14,8 @@ All notable changes to this project will be documented in this file.
 - BREAKING: The Active Directory backend connects to LDAP with rustls (aws-lc-rs) instead of OpenSSL ([#787]).
   All certificates in the `ldapTlsCaSecret` are trusted now, not only the first one.
   Certificate checks are stricter: the domain controller certificate must have a matching Subject Alternative Name (the Common Name is not used), and SHA-1 signatures are rejected.
+  The domain controller must support TLS 1.3, or TLS 1.2 with an ECDHE and AES-GCM cipher suite.
+  This excludes Windows Server 2012 R2 with RSA certificates.
 
 ### Fixed
 
