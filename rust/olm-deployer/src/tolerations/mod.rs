@@ -16,16 +16,16 @@ pub(super) fn maybe_copy_tolerations(
     target_gvk: &GroupVersionKind,
 ) -> anyhow::Result<()> {
     let target_kind_set = ["DaemonSet", "Deployment"];
-    if target_kind_set.contains(&target_gvk.kind.as_str()) {
-        if let Some(tolerations) = deployment_tolerations(source) {
-            let path = "template/spec/tolerations".split("/");
-            *get_or_create(target.data.pointer_mut("/spec").unwrap(), path)? = serde_json::json!(
-                tolerations
-                    .iter()
-                    .map(|t| serde_json::json!(t))
-                    .collect::<Vec<serde_json::Value>>()
-            );
-        }
+    if target_kind_set.contains(&target_gvk.kind.as_str())
+        && let Some(tolerations) = deployment_tolerations(source)
+    {
+        let path = "template/spec/tolerations".split("/");
+        *get_or_create(target.data.pointer_mut("/spec").unwrap(), path)? = serde_json::json!(
+            tolerations
+                .iter()
+                .map(|t| serde_json::json!(t))
+                .collect::<Vec<serde_json::Value>>()
+        );
     }
 
     Ok(())

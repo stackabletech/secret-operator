@@ -17,15 +17,17 @@ const FIELD_MANAGER_SCOPE: &str = "krb5-provision-keytab";
 pub enum Error {
     #[snafu(display("failed to load initial cache from {cache_ref}"))]
     GetInitialCache {
-        source: kube::Error,
+        #[snafu(source(from(kube::Error, Box::new)))]
+        source: Box<kube::Error>,
         cache_ref: ObjectRef<Secret>,
     },
 
     #[snafu(display("failed to save credential {key} to {cache_ref}"))]
     SaveToCache {
-        source: kube::Error,
+        #[snafu(source(from(kube::Error, Box::new)))]
+        source: Box<kube::Error>,
         key: String,
-        cache_ref: ObjectRef<Secret>,
+        cache_ref: Box<ObjectRef<Secret>>,
     },
 
     #[snafu(display("newly saved credential {key} was not found in {cache_ref}"))]
@@ -119,7 +121,7 @@ impl CredentialCache {
                         .await
                         .context(SaveToCacheSnafu {
                             key,
-                            cache_ref: &self.cache_ref,
+                            cache_ref: Box::new((&self.cache_ref).into()),
                         })?;
                     Ok(Ok(self.get_if_present(key).context(
                         SavedKeyNotFoundSnafu {
