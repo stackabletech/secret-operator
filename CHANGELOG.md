@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- The controller Deployment runs as a non-root user with a read-only root filesystem and a restricted security context. Only the CSI node service runs as root ([#789]).
 - Bump `stackable-operator` to 0.124.0 ([#787]).
 - BREAKING: The Active Directory backend connects to LDAP with rustls (aws-lc-rs) instead of OpenSSL ([#787]).
   All certificates in the `ldapTlsCaSecret` are trusted now, not only the first one.
@@ -26,6 +27,7 @@ All notable changes to this project will be documented in this file.
 [#779]: https://github.com/stackabletech/secret-operator/pull/779
 [#786]: https://github.com/stackabletech/secret-operator/pull/786
 [#787]: https://github.com/stackabletech/secret-operator/pull/787
+[#789]: https://github.com/stackabletech/secret-operator/pull/789
 
 ## [26.7.1] - 2026-12-16
 

@@ -15,8 +15,11 @@ image:
 
 controllerService:
   podAnnotations: {}
-  podSecurityContext: {}
-    # fsGroup: 2000
+  # Satisfies the restricted Pod Security Standard.
+  podSecurityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
   nodeSelector: {}
   tolerations: []
   affinity: {}
@@ -33,14 +36,13 @@ controllerService:
       memory: 128Mi
 
   securityContext:
-    # secret-operator requires root permissions
-    runAsUser: 0
-    # capabilities:
-    #   drop:
-    #   - ALL
-    # readOnlyRootFilesystem: true
-    # runAsNonRoot: true
-    # runAsUser: 1000
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    # Not part of the restricted profile.
+    # Anything the controller writes has to go to a mounted volume.
+    readOnlyRootFilesystem: true
 
 csiNodeDriver:
   # Kubelet dir may vary in environments such as microk8s.
