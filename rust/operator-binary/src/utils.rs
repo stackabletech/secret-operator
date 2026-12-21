@@ -2,7 +2,6 @@ use std::fmt::Write as _; // import without risk of name clashing
 use std::{
     fmt::{Debug, LowerHex},
     ops::{Deref, DerefMut},
-    os::unix::prelude::AsRawFd,
     path::Path,
 };
 
@@ -10,11 +9,10 @@ use futures::{Stream, StreamExt, pin_mut};
 use openssl::asn1::{Asn1Time, Asn1TimeRef, TimeDiff};
 use pin_project::pin_project;
 use snafu::{OptionExt as _, ResultExt as _, Snafu};
-use socket2::Socket;
 use time::OffsetDateTime;
 use tokio::{
     io::{AsyncRead, AsyncWrite},
-    net::{UnixListener, UnixStream},
+    net::{UnixListener, UnixSocket, UnixStream, unix::Permissions},
 };
 use tonic::transport::server::Connected;
 
@@ -80,20 +78,13 @@ impl Connected for TonicUnixStream {
 
 /// Bind a Unix Domain Socket listener that is only accessible to the current user
 pub fn uds_bind_private(path: impl AsRef<Path>) -> Result<UnixListener, std::io::Error> {
-    // Workaround for https://github.com/tokio-rs/tokio/issues/4422
-    let socket = Socket::new(socket2::Domain::UNIX, socket2::Type::STREAM, None)?;
-    unsafe {
-        // Socket-level chmod is propagated to the file created by Socket::bind.
-        // We need to chmod /before/ creating the file, because otherwise there is a brief window where
-        // the file is world-accessible (unless restricted by the global umask).
-        if libc::fchmod(socket.as_raw_fd(), 0o600) == -1 {
-            return Err(std::io::Error::last_os_error());
-        }
-    }
-    socket.bind(&socket2::SockAddr::unix(path)?)?;
-    socket.listen(1024)?;
-    socket.set_nonblocking(true)?;
-    UnixListener::from_std(socket.into())
+    let socket = UnixSocket::new_stream()?;
+    // Socket-level chmod is propagated to the file created by UnixSocket::bind.
+    // We need to chmod /before/ creating the file, because otherwise there is a brief window where
+    // the file is world-accessible (unless restricted by the global umask).
+    socket.set_permissions(Permissions::from_mode(0o600))?;
+    socket.bind(path)?;
+    socket.listen(1024)
 }
 
 /// Helper for formatting byte arrays
@@ -293,7 +284,24 @@ mod tests {
     use time::OffsetDateTime;
 
     use super::{asn1time_to_offsetdatetime, iterator_try_concat_bytes, time_datetime_to_chrono};
-    use crate::utils::{Flattened, FmtByteSlice, ResultExt, error_full_message, trystream_any};
+    use crate::utils::{
+        Flattened, FmtByteSlice, ResultExt, error_full_message, trystream_any, uds_bind_private,
+    };
+
+    #[tokio::test]
+    async fn uds_bind_private_is_owner_only() {
+        use std::os::unix::fs::PermissionsExt as _;
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("csi.sock");
+        let _listener = uds_bind_private(&path).unwrap();
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+        assert_eq!(
+            mode & 0o077,
+            0,
+            "socket mode {mode:o} grants group/other access"
+        );
+    }
 
     #[test]
     fn fmt_hex_byte_slice() {
