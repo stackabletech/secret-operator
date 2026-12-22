@@ -292,10 +292,13 @@ mod tests {
     async fn uds_bind_private_is_owner_only() {
         use std::os::unix::fs::PermissionsExt as _;
 
-        let dir = tempfile::tempdir().unwrap();
+        let dir = tempfile::tempdir().expect("temporary directory can be created");
         let path = dir.path().join("csi.sock");
-        let _listener = uds_bind_private(&path).unwrap();
-        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+        let _listener = uds_bind_private(&path).expect("socket can be bound");
+        let mode = std::fs::metadata(&path)
+            .expect("socket file metadata is readable")
+            .permissions()
+            .mode();
         assert_eq!(
             mode & 0o077,
             0,
