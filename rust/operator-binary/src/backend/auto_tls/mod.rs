@@ -20,7 +20,7 @@ use openssl::{
     },
 };
 use rand::RngExt as _;
-use snafu::{ResultExt, Snafu, ensure};
+use snafu::{OptionExt, ResultExt, Snafu, ensure};
 use stackable_operator::{
     k8s_openapi::api::core::v1::Secret,
     kube::runtime::{
@@ -145,6 +145,11 @@ pub enum Error {
 
     #[snafu(display("invalid jitter factor {requested} requested, must be within {range:?}"))]
     JitterOutOfRange { requested: f64, range: Range<f64> },
+
+    #[snafu(display(
+        "the Pod has no ServiceAccount name, which is required by the annotation \"secrets.stackable.tech/backend.autotls.cert.service-account-spiffe-id-in-san\""
+    ))]
+    NoServiceAccountName,
 }
 type Result<T, E = Error> = std::result::Result<T, E>;
 
@@ -170,6 +175,7 @@ impl SecretBackendError for Error {
             Error::TooShortCertLifetimeRequiresTimeTravel { .. } => tonic::Code::InvalidArgument,
             Error::CaExpiresTooSoon { .. } => tonic::Code::FailedPrecondition,
             Error::JitterOutOfRange { .. } => tonic::Code::InvalidArgument,
+            Error::NoServiceAccountName => tonic::Code::FailedPrecondition,
         }
     }
 
@@ -186,6 +192,7 @@ impl SecretBackendError for Error {
             Error::TooShortCertLifetimeRequiresTimeTravel { .. } => None,
             Error::CaExpiresTooSoon { secret_ref, .. } => Some(secret_ref.clone().erase()),
             Error::JitterOutOfRange { .. } => None,
+            Error::NoServiceAccountName => None,
         }
     }
 }
@@ -429,6 +436,21 @@ impl SecretBackend for TlsGenerate {
                     vec![]
                 };
 
+                let service_account_spiffe_id =
+                    if selector.autotls_cert_service_account_spiffe_id_in_san {
+                        let service_account_name = pod_info
+                            .service_account_name
+                            .as_deref()
+                            .context(NoServiceAccountNameSnafu)?;
+                        Some(spiffe_id(
+                            &pod_info.kubernetes_cluster_domain,
+                            &pod_info.namespace,
+                            service_account_name,
+                        ))
+                    } else {
+                        None
+                    };
+
                 let pod_cert = X509Builder::new()
                     .and_then(|mut x509| {
                         let subject_name = X509NameBuilder::new()
@@ -487,6 +509,10 @@ impl SecretBackend for TlsGenerate {
                                 Address::Dns(dns) => san_ext.dns(&dns),
                                 Address::Ip(ip) => san_ext.ip(&ip.to_string()),
                             };
+                        }
+                        if let Some(spiffe_id) = &service_account_spiffe_id {
+                            has_san = true;
+                            san_ext.uri(spiffe_id);
                         }
                         if has_san {
                             exts.push(san_ext.build(&ctx)?);
@@ -570,6 +596,14 @@ fn cert_lifetime_cap_by_ca(
     (cert_lifetime > remaining_ca_lifetime).then_some(remaining_ca_lifetime)
 }
 
+/// Returns the SPIFFE ID of a ServiceAccount, using the Kubernetes cluster domain as the
+/// trust domain: `spiffe://<trust-domain>/ns/<namespace>/sa/<service-account>`.
+fn spiffe_id(cluster_domain: &str, namespace: &str, service_account: &str) -> String {
+    // SPIFFE requires a lowercase trust domain without a trailing dot
+    let trust_domain = cluster_domain.trim_end_matches('.').to_lowercase();
+    format!("spiffe://{trust_domain}/ns/{namespace}/sa/{service_account}")
+}
+
 #[cfg(test)]
 mod tests {
     use rstest::rstest;
@@ -595,6 +629,17 @@ mod tests {
         assert_eq!(
             cert_lifetime_cap_by_ca(CERT_LIFETIME, Some(newest_ca_active_until), NOW),
             expected_cap
+        );
+    }
+
+    #[rstest]
+    #[case::default_cluster_domain("cluster.local")]
+    #[case::trailing_dot("cluster.local.")]
+    #[case::uppercase("Cluster.LOCAL")]
+    fn spiffe_id(#[case] cluster_domain: &str) {
+        assert_eq!(
+            super::spiffe_id(cluster_domain, "my-namespace", "my-service-account"),
+            "spiffe://cluster.local/ns/my-namespace/sa/my-service-account"
         );
     }
 }
