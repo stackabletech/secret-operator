@@ -145,6 +145,19 @@ pub struct SecretVolumeSelector {
     )]
     pub autotls_cert_domain_components_in_subject_dn: bool,
 
+    /// If set to `"true"`, the Pod's ServiceAccount is added to the TLS certificate as a SPIFFE ID
+    /// in a URI subject alternative name (SAN):
+    ///
+    /// `spiffe://<trust-domain>/ns/<namespace>/sa/<service-account>`
+    ///
+    /// The Kubernetes cluster domain is used as the trust domain.
+    #[serde(
+        rename = "secrets.stackable.tech/backend.autotls.cert.service-account-spiffe-id-in-san",
+        deserialize_with = "SecretVolumeSelector::deserialize_str_as_bool",
+        default
+    )]
+    pub autotls_cert_service_account_spiffe_id_in_san: bool,
+
     /// The TLS cert lifetime (when using the [`cert_manager`] backend).
     ///
     /// The format is documented in <https://docs.stackable.tech/home/nightly/concepts/duration>.

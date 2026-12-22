@@ -204,6 +204,27 @@ DC=local,DC=cluster,DC=svc,DC=my-namespace,DC=my-job-pod-7c5xx,CN=generated cert
 Attribute names can be in upper or lower case, with or without spaces between them.
 ====
 
+=== `secrets.stackable.tech/backend.autotls.cert.service-account-spiffe-id-in-san`
+
+*Required*: false
+
+*Default value*: `"false"`
+
+*Backends*: xref:secretclass.adoc#backend-autotls[]
+
+If set to `"true"`, the Pod's ServiceAccount is added to the subject alternative names (SAN) of the TLS certificate as a https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/#spiffe-id[SPIFFE ID{external-link-icon}^] in a URI entry.
+The SPIFFE ID uses the Kubernetes cluster domain as the trust domain:
+
+```
+URI:spiffe://cluster.local/ns/my-namespace/sa/my-service-account
+```
+
+The SPIFFE ID identifies the workload independently of its addresses and of the xref:scope.adoc[scopes] of the volume.
+It can be used for authorization, for example of TLS client certificates.
+
+Every Pod that uses the same ServiceAccount gets a certificate with the same SPIFFE ID.
+Anyone who is allowed to create Pods in a namespace can use the ServiceAccounts of that namespace.
+
 === `secrets.stackable.tech/backend.cert-manager.cert.lifetime`
 
 *Required*: false

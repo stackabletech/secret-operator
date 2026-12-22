@@ -72,6 +72,15 @@ spec:
 
               openssl x509 -in /stackable/tls-domain-components/tls.crt -subject -noout | \
                   grep "subject=CN=generated certificate for pod, DC=tls-consumer-.*, DC=$NAMESPACE, DC=svc, DC=.*"
+
+              echo "Test SPIFFE ID of the ServiceAccount in the SAN"
+
+              # The SPIFFE ID must end after the ServiceAccount name
+              openssl x509 -in /stackable/tls-spiffe-id/tls.crt -noout -text | \
+                  grep -E "URI:spiffe://cluster\.local/ns/$NAMESPACE/sa/integration-tests-sa(,|\$)"
+              if openssl x509 -in "/stackable/tls-3d/$CERT_NAME" -noout -text | grep "URI:spiffe://"; then
+                  echo "Cert contains a SPIFFE ID although it was not requested!" && exit 1
+              fi
           volumeMounts:
             - mountPath: /stackable/tls-3d
               name: tls-3d
@@ -79,6 +88,8 @@ spec:
               name: tls-42h
             - mountPath: /stackable/tls-domain-components
               name: tls-domain-components
+            - mountPath: /stackable/tls-spiffe-id
+              name: tls-spiffe-id
       volumes:
         - name: tls-3d
           ephemeral:
@@ -126,6 +137,20 @@ spec:
                   secrets.stackable.tech/class: tls-$NAMESPACE
                   secrets.stackable.tech/scope: pod
                   secrets.stackable.tech/backend.autotls.cert.domain-components-in-subject-dn: "true"
+              spec:
+                storageClassName: secrets.stackable.tech
+                accessModes:
+                  - ReadWriteOnce
+                resources:
+                  requests:
+                    storage: "1"
+        - name: tls-spiffe-id
+          ephemeral:
+            volumeClaimTemplate:
+              metadata:
+                annotations:
+                  secrets.stackable.tech/class: tls-$NAMESPACE
+                  secrets.stackable.tech/backend.autotls.cert.service-account-spiffe-id-in-san: "true"
               spec:
                 storageClassName: secrets.stackable.tech
                 accessModes:
