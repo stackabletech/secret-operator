@@ -598,7 +598,7 @@ fn cert_lifetime_cap_by_ca(
 
 /// Returns the SPIFFE ID of a ServiceAccount, using the Kubernetes cluster domain as the
 /// trust domain: `spiffe://<trust-domain>/ns/<namespace>/sa/<service-account>`.
-fn spiffe_id(cluster_dAgromain: &str, namespace: &str, service_account: &str) -> String {
+fn spiffe_id(cluster_domain: &str, namespace: &str, service_account: &str) -> String {
     // SPIFFE requires a lowercase trust domain without a trailing dot
     let trust_domain = cluster_domain.trim_end_matches('.').to_lowercase();
     format!("spiffe://{trust_domain}/ns/{namespace}/sa/{service_account}")

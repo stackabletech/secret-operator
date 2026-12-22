@@ -9,7 +9,7 @@ All notable changes to this project will be documented in this file.
 - The OLM bundle declares that the operator provides a CSI driver and sets `createdAt` ([#779]).
 - `autoTls` certificates contain the Pod's ServiceAccount as a SPIFFE ID in a URI SAN
   (`spiffe://<cluster-domain>/ns/<namespace>/sa/<service-account>`) if the volume sets the annotation
-  `secrets.stackable.tech/backend.autotls.cert.service-account-spiffe-id-in-san` to `"true"` ([#XXX]).
+  `secrets.stackable.tech/backend.autotls.cert.service-account-spiffe-id-in-san` to `"true"` ([#795]).
 
 ### Changed
 
@@ -23,8 +23,8 @@ All notable changes to this project will be documented in this file.
 [#777]: https://github.com/stackabletech/secret-operator/pull/777
 [#779]: https://github.com/stackabletech/secret-operator/pull/779
 [#786]: https://github.com/stackabletech/secret-operator/pull/786
-[#XXX]: https://github.com/stackabletech/secret-operator/pull/XXX
 [#789]: https://github.com/stackabletech/secret-operator/pull/789
+[#795]: https://github.com/stackabletech/secret-operator/pull/795
 
 ## [26.7.1] - 2026-12-16
 
