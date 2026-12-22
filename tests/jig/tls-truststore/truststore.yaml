@@ -1,0 +1,78 @@
+{%- set kind = dimensions.truststore_target_kind %}
+---
+apiVersion: secrets.stackable.tech/v1alpha1
+kind: TrustStore
+metadata:
+  name: truststore-pem
+spec:
+  secretClassName: tls-{{ namespace }}
+  format: tls-pem
+  targetKind: {{ kind }}
+---
+apiVersion: secrets.stackable.tech/v1alpha1
+kind: TrustStore
+metadata:
+  name: truststore-pkcs12
+spec:
+  secretClassName: tls-{{ namespace }}
+  format: tls-pkcs12
+  targetKind: {{ kind }}
+---
+apiVersion: secrets.stackable.tech/v1alpha1
+kind: TrustStore
+metadata:
+  name: truststore-k8ssearch
+spec:
+  secretClassName: k8ssearch-{{ namespace }}
+  targetKind: {{ kind }}
+# check_truststores.sh compares the first two with the CA.
+---
+apiVersion: v1
+kind: {{ kind }}
+metadata:
+  name: truststore-pem
+  labels:
+    jig.stackable.tech/assertion: match
+data:
+  $jig/exact: true
+  ca.crt: {$jig/notEmpty: true}
+---
+apiVersion: v1
+kind: {{ kind }}
+metadata:
+  name: truststore-pkcs12
+  labels:
+    jig.stackable.tech/assertion: match
+{%- if kind == "ConfigMap" %}
+binaryData:
+  $jig/exact: true
+  truststore.p12: {$jig/notEmpty: true}
+{%- else %}
+data:
+  $jig/exact: true
+  truststore.p12: {$jig/notEmpty: true}
+{%- endif %}
+# The source's entries, each where its content belongs: `baz` moves to `data` because it is valid
+# UTF-8, `actuallyBinary` stays binary. A Secret has only `data`.
+---
+apiVersion: v1
+kind: {{ kind }}
+metadata:
+  name: truststore-k8ssearch
+  labels:
+    jig.stackable.tech/assertion: match
+{%- if kind == "ConfigMap" %}
+data:
+  $jig/exact: true
+  foo: bar
+  baz: hello
+binaryData:
+  $jig/exact: true
+  actuallyBinary: aWxsZWdhbIB1dGYtOA==
+{%- else %}
+data:
+  $jig/exact: true
+  foo: YmFy
+  baz: aGVsbG8=
+  actuallyBinary: aWxsZWdhbIB1dGYtOA==
+{%- endif %}

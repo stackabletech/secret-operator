@@ -1,0 +1,34 @@
+# Two autoTls SecretClasses sharing one generated CA: one with extra trust roots from a ConfigMap
+# and a Secret, one capping certificate lifetime at 42h. The certificates have the requested
+# lifetime, SAN and key length and verify against the CA bundle beside them. Each bundle holds
+# exactly its own class's roots, custom file names replace the default ones, `jitter-factor`
+# narrows the lifetime, and `domain-components-in-subject-dn` puts the pod's FQDN in the subject DN.
+#
+# The trust roots are fixtures valid until 2126: generating them in the test proves nothing about
+# the operator and needs a Role to create them.
+dimensions:
+  - rsa_key_length
+  - custom_secret_names
+
+tasks:
+  - id: setup
+    timeout: 1m
+    steps:
+      - manifests: ../service-account.yaml
+      - manifests: trust-roots.yaml
+      - manifests: secretclass.yaml
+
+  - id: consumer
+    needs: [setup]
+    timeout: 3m
+    steps:
+      - manifests: consumer.yaml
+
+  - id: check-certificates
+    needs: [consumer]
+    timeout: 1m
+    steps:
+      - check:
+          program: check_tls.sh
+          pod: tls-consumer
+          args: ["{{ namespace }}", "{{ dimensions.rsa_key_length }}", "{{ dimensions.custom_secret_names }}"]
