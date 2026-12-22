@@ -56,7 +56,8 @@ enum Error {
 
     #[snafu(display("failed to prepare principal {principal} (backend: Active Directory)"))]
     PreparePrincipalActiveDirectory {
-        source: active_directory::Error,
+        #[snafu(source(from(active_directory::Error, Box::new)))]
+        source: Box<active_directory::Error>,
         principal: String,
     },
 
