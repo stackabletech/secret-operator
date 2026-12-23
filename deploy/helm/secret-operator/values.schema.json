@@ -66,7 +66,12 @@
           "title": "Pod security context",
           "description": "Pod-level security context for the controller pod, for example fsGroup. Passed through to Kubernetes unchanged.",
           "type": "object",
-          "default": {}
+          "default": {
+            "runAsNonRoot": true,
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          }
         },
         "nodeSelector": {
           "title": "Node selector",
@@ -102,8 +107,17 @@
         },
         "securityContext": {
           "title": "Container security context",
-          "description": "Container-level security context for the controller container. It runs as root because it manages secret material on disk.",
-          "type": "object"
+          "description": "Container-level security context for the controller container. Passed through to Kubernetes unchanged. The controller writes nothing to disk except file logs, which go to an emptyDir volume.",
+          "type": "object",
+          "default": {
+            "allowPrivilegeEscalation": false,
+            "capabilities": {
+              "drop": [
+                "ALL"
+              ]
+            },
+            "readOnlyRootFilesystem": true
+          }
         }
       },
       "description": "The controller Deployment. It runs cluster-wide rather than per node, and reconciles SecretClass and TrustStore objects."

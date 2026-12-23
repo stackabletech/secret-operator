@@ -8,12 +8,30 @@ All notable changes to this project will be documented in this file.
 
 - The OLM bundle declares that the operator provides a CSI driver and sets `createdAt` ([#779]).
 
+### Changed
+
+- The controller Deployment runs as a non-root user with a read-only root filesystem and a restricted security context. Only the CSI node service runs as root ([#789]).
+- Bump `stackable-operator` to 0.124.0 ([#787]).
+- BREAKING: The Active Directory backend connects to LDAP with rustls (aws-lc-rs) instead of OpenSSL ([#787]).
+  All certificates in the `ldapTlsCaSecret` are trusted now, not only the first one.
+  Certificate checks are stricter: the domain controller certificate must have a matching Subject Alternative Name (the Common Name is not used), and SHA-1 signatures are rejected.
+  The domain controller must support TLS 1.3, or TLS 1.2 with an ECDHE and AES-GCM cipher suite.
+  This excludes Windows Server 2012 R2 with RSA certificates.
+
 ### Fixed
 
 - Cap `autoTls` certificate lifetime to the newest CA's remaining lifetime, so mounts no longer fail when the newest CA expires before the requested certificate lifetime ends ([#777]).
+- Helm: List the volumes of the SecurityContextConstraints in the order OpenShift stores them, so Argo CD no longer reports the object as out of sync ([#786]).
 
 [#777]: https://github.com/stackabletech/secret-operator/pull/777
 [#779]: https://github.com/stackabletech/secret-operator/pull/779
+[#786]: https://github.com/stackabletech/secret-operator/pull/786
+[#787]: https://github.com/stackabletech/secret-operator/pull/787
+[#789]: https://github.com/stackabletech/secret-operator/pull/789
+
+## [26.7.1] - 2026-12-16
+
+This release only contains dependency updates.
 
 ## [26.11.0] - 2026-11-20
 
