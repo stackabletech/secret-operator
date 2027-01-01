@@ -1,0 +1,34 @@
+# TrustStores write an autoTls class's CA as PEM and as PKCS#12, and a k8sSearch class's trust
+# ConfigMap, into a ConfigMap or a Secret. The PEM and PKCS#12 stores hold exactly the CAs in the
+# class's CA Secret, compared by fingerprint, since a parse alone passes any certificate and a
+# PKCS#12 with none. The k8sSearch entries land in `data` when they are UTF-8 and in `binaryData`
+# otherwise, and every map is exact, so an entry written to both fails.
+dimensions:
+  - truststore_target_kind
+
+tasks:
+  - id: setup
+    timeout: 1m
+    steps:
+      - manifests: ../service-account.yaml
+      - manifests: secretclass.yaml
+
+  - id: truststores
+    needs: [setup]
+    timeout: 1m
+    steps:
+      - manifests: truststore.yaml
+
+  - id: consumer
+    needs: [truststores]
+    timeout: 3m
+    steps:
+      - manifests: consumer.yaml
+
+  - id: check-truststores
+    needs: [consumer]
+    timeout: 1m
+    steps:
+      - check:
+          program: check_truststores.sh
+          pod: truststore-consumer

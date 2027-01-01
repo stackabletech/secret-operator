@@ -1,0 +1,49 @@
+# Mounts the TrustStores' output, and the class's CA Secret to compare it with.
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: truststore-consumer
+spec:
+  serviceAccountName: integration-tests-sa
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: consumer
+      image: {{ consts.testing_tools_image }}
+      command: [sleep, infinity]
+      volumeMounts:
+        - name: pem
+          mountPath: /stackable/truststore-pem
+        - name: pkcs12
+          mountPath: /stackable/truststore-pkcs12
+        - name: ca
+          mountPath: /stackable/ca
+  volumes:
+{%- if dimensions.truststore_target_kind == "ConfigMap" %}
+    - name: pem
+      configMap:
+        name: truststore-pem
+    - name: pkcs12
+      configMap:
+        name: truststore-pkcs12
+{%- else %}
+    - name: pem
+      secret:
+        secretName: truststore-pem
+    - name: pkcs12
+      secret:
+        secretName: truststore-pkcs12
+{%- endif %}
+    - name: ca
+      secret:
+        secretName: secret-provisioner-tls-ca
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: truststore-consumer
+  labels:
+    jig.stackable.tech/assertion: match
+status:
+  conditions[type=Ready]:
+    status: "True"

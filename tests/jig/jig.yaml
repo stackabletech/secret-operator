@@ -1,0 +1,43 @@
+# Convention: snake_case for all keys, so Tera dot notation works (`dimensions.rsa_key_length`).
+#
+# `cert-manager-tls` needs cert-manager on the cluster, installed once beforehand; without it a run
+# including that case is refused at startup:
+#
+#   helm install cert-manager oci://quay.io/jetstack/charts/cert-manager --version v1.21.3 \
+#     --namespace cert-manager --create-namespace --set crds.enabled=true
+#
+# No case covers the `activeDirectory` Kerberos backend: it needs a manually set up domain
+# controller. The kuttl case `tests/templates/kuttl/kerberos-ad` is the recipe.
+
+consts:
+  # A released KDC tag rather than the moving `-stackable0.0.0-dev` one.
+  krb5_image_tag: 1.21.1-stackable26.7.0
+  testing_tools_image: oci.stackable.tech/sdp/testing-tools:0.3.0-stackable0.0.0-dev
+
+dimensions:
+  # Of the autoTls CA and every certificate it signs.
+  rsa_key_length:
+    values: ["2048", "3072"]
+    default: "2048"
+
+  custom_secret_names:
+    type: bool
+
+  truststore_target_kind:
+    values: ["ConfigMap", "Secret"]
+    default: "ConfigMap"
+
+# No presets: a nightly run is `--all`, and OpenShift is detected, so on an OpenShift cluster that
+# is the OpenShift run.
+
+namespace:
+  labels:
+    - name: pod-security.kubernetes.io/enforce
+      value: privileged
+      if: facts.cluster.openshift
+
+# As tests/release.yaml.
+operators:
+  commons: 0.0.0-dev
+  secret: 0.0.0-dev
+  listener: 0.0.0-dev

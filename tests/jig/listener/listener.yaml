@@ -1,0 +1,36 @@
+# nginx serves HTTPS with a certificate scoped to its NodePort listener volume. A client trusting
+# the `tls` CA reaches it at the address and port the Listener reports, with hostname verification,
+# and reads back from the listener volume the address it connected to.
+consts:
+  nginx_version: "1.30.6"
+
+tasks:
+  - id: setup
+    timeout: 1m
+    steps:
+      - manifests: ../service-account.yaml
+
+  - id: install-nginx
+    needs: [setup]
+    timeout: 3m
+    steps:
+      - manifests: nginx.yaml
+
+  - id: client
+    needs: [setup]
+    timeout: 3m
+    steps:
+      - manifests: client.yaml
+
+  - id: check-address
+    needs: [install-nginx, client]
+    timeout: 1m
+    vars:
+      address: {apiVersion: listeners.stackable.tech/v1alpha1, kind: Listener, name: listener-nginx-0, field: "status.ingressAddresses[0].address"}
+      port: {apiVersion: listeners.stackable.tech/v1alpha1, kind: Listener, name: listener-nginx-0, field: "status.ingressAddresses[0].ports.https"}
+    steps:
+      - check:
+          http: https://{{ vars.address }}:{{ vars.port }}/listener/default-address/address
+          pod: client
+          ca: /stackable/tls/ca.crt
+          response: {status: 200, body: "{{ vars.address }}"}

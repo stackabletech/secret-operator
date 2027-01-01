@@ -1,0 +1,24 @@
+# A SecretClass backed by a cert-manager Issuer: the pod's certificate has the requested SAN, is
+# issued by the Issuer's CA, and verifies against the `ca.crt` beside it. Needs cert-manager on the
+# cluster, see jig.yaml.
+tasks:
+  - id: setup
+    timeout: 2m
+    steps:
+      - manifests: ../service-account.yaml
+      - manifests: issuer.yaml
+
+  - id: consumer
+    needs: [setup]
+    timeout: 3m
+    steps:
+      - manifests: consumer.yaml
+
+  - id: check-certificate
+    needs: [consumer]
+    timeout: 1m
+    steps:
+      - check:
+          program: check_certificate.sh
+          pod: tls-consumer
+          args: ["{{ namespace }}"]

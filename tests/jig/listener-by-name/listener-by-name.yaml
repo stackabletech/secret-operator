@@ -1,0 +1,26 @@
+# A listener volume naming an existing Listener rather than a ListenerClass gets a certificate for
+# the address the Listener reports. secret-operator then also has to get the Listener for its
+# `className`, so without that RBAC the volume never provisions (stackabletech/secret-operator#497).
+# `listener` names only a ListenerClass and passes without it.
+tasks:
+  - id: setup
+    timeout: 1m
+    steps:
+      - manifests: ../service-account.yaml
+
+  - id: consumer
+    needs: [setup]
+    timeout: 2m
+    steps:
+      - manifests: consumer.yaml
+
+  - id: check-certificate
+    needs: [consumer]
+    timeout: 30s
+    vars:
+      address: {apiVersion: listeners.stackable.tech/v1alpha1, kind: Listener, name: hand-made, field: "status.ingressAddresses[0].address"}
+    steps:
+      - check:
+          program: check_certificate.sh
+          pod: consumer
+          args: ["{{ vars.address }}"]

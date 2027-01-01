@@ -1,0 +1,49 @@
+# A self-signed CA, and the Issuer signing with it that the SecretClass refers to.
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: secret-operator-demonstration-ca
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: secret-operator-demonstration-ca
+spec:
+  secretName: secret-operator-demonstration-ca
+  isCA: true
+  commonName: Stackable Secret Operator/Cert-Manager Demonstration CA
+  issuerRef:
+    kind: Issuer
+    name: secret-operator-demonstration-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: secret-operator-demonstration
+spec:
+  ca:
+    secretName: secret-operator-demonstration-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: secret-operator-demonstration
+  labels:
+    jig.stackable.tech/assertion: match
+status:
+  conditions[type=Ready]:
+    status: "True"
+---
+apiVersion: secrets.stackable.tech/v1alpha1
+kind: SecretClass
+metadata:
+  name: tls-{{ namespace }}
+spec:
+  backend:
+    experimentalCertManager:
+      issuer:
+        kind: Issuer
+        name: secret-operator-demonstration
